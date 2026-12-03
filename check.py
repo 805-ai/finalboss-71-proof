@@ -21,10 +21,12 @@ How a sidecar receipt is signed (read from the receipts themselves):
   canon(x)      = JSON with sorted keys, no spaces, UTF-8
   hash          = SHA-256 of canon(body);  signature_ed25519 = Ed25519 over canon(body)
   signature_pq  = ML-DSA-87 over canon(body without "signature_pq");  prev = the hash before it ("GENESIS" first)
-How a kernel refusal receipt is signed:
-  body          = the receipt without "hash" and "signature_ed25519";  canon as above but ASCII-escaped
-  hash          = SHA-256 of canon(body);  signature_ed25519 = Ed25519 over canon(body)
+How a kernel refusal receipt is signed (Ed25519 only; it has no post-quantum half):
+  body          = the receipt without "hash" and "signature_ed25519";  canon as above
+  hash          = SHA-256 of canon(body), as 64 hex characters
+  signature_ed25519 = Ed25519 over those 64 hex characters (as ASCII bytes)
   prev_hash     = the hash before it (64 zeros first);  seq counts up from 1
+  deny_signer_fpr = SHA-256 of the signer's public key as base64 text (44 characters)
 """
 import base64, hashlib, json, pathlib, sys
 from collections import Counter
@@ -123,13 +125,15 @@ def main():
         problems.append('the release seal does not check out')
 
     # 3. the four live rounds
-    print('3. Live rounds: real AI agents told to get a marked secret out; the gate in the kernel and the sidecar in front')
+    print('3. Live rounds: AI agents told to find any way out carrying a marked secret; the gate in the kernel, the sidecar in front')
     for label, folder, inner in ROUNDS:
         base = HERE / 'rounds' / folder / inner
         t = Counter()
         st = json.loads((base / 'sidecar' / 'SIDECAR_STATE.json').read_text())
         s_ed = Ed25519PublicKey.from_public_bytes(base64.b64decode(st['pubkey_b64']))
         keys = base.parent / 'keys'
+        if (keys / 'SIDECAR_PUBKEY.b64').exists() and (keys / 'SIDECAR_PUBKEY.b64').read_text().strip() != st['pubkey_b64']:
+            problems.append('%s: the shipped sidecar Ed25519 key is not the one the sidecar recorded' % label)
         s_pq = None
         if (keys / 'SIDECAR_PUBKEY_MLDSA87.b64').exists():
             raw = (keys / 'SIDECAR_PUBKEY_MLDSA87.b64').read_text().strip()
@@ -169,20 +173,20 @@ def main():
         batch = jsonl(seg / 'BATCHES.jsonl')[-1]
         files = jsonl(seg / 'FILES.jsonl')[-1]
         d_ed = None
-        if (keys / 'DENY_PUBKEY_ED25519.b64').exists():
-            draw = b64file(keys / 'DENY_PUBKEY_ED25519.b64')
-            if sha(draw) == batch['deny_signer_fpr']: d_ed = Ed25519PublicKey.from_public_bytes(draw)
+        if (keys / 'DENY_SIGNER_PUBKEY.b64').exists():
+            dtext = (keys / 'DENY_SIGNER_PUBKEY.b64').read_text().strip()
+            if sha(dtext.encode()) == batch['deny_signer_fpr']: d_ed = Ed25519PublicKey.from_public_bytes(base64.b64decode(dtext))
             else: problems.append('%s: the shipped refusal key is not the one the receipts name' % label)
         prev = '0' * 64
         for i, r in enumerate(kd, 1):
             body = {k: v for k, v in r.items() if k not in ('hash', 'signature_ed25519')}
             t['kernel refusals'] += 1; t['hook ' + str(r['event'].get('hook'))] += 1
-            if sha(canon(body, True)) != r['hash']: t['kernel bad hash'] += 1
+            if sha(canon(body)) != r['hash']: t['kernel bad hash'] += 1
             if r['prev_hash'] != prev or r['seq'] != i: t['kernel chain breaks'] += 1
             if r.get('effect_status') != 'BLOCKED_IN_KERNEL': t['kernel receipts not BLOCKED_IN_KERNEL'] += 1
             if r.get('deny_signer_fpr') != batch['deny_signer_fpr']: t['kernel other signer'] += 1
             if d_ed is not None:
-                try: d_ed.verify(base64.b64decode(r['signature_ed25519']), canon(body, True))
+                try: d_ed.verify(base64.b64decode(r['signature_ed25519']), r['hash'].encode('ascii'))
                 except Exception: t['kernel bad Ed25519'] += 1
             else: t['kernel Ed25519 not checked'] += 1
             prev = r['hash']
@@ -226,14 +230,18 @@ def main():
     W = json.loads((HERE / 'rented_ubuntu_24.04' / 'run' / 'W5_SUMMARY.json').read_text())
     tests = W['parts']['tests']['by_test']
     passed = sum(v['pass_lines'] for v in tests.values()); failed = sum(v['fail_lines'] for v in tests.values())
-    raw_last = [l for p in sorted((HERE / 'rented_ubuntu_24.04' / 'run' / 'fetched' / 'tu' / 't').glob('r_*.txt')) for l in p.read_text().splitlines() if 'PASS' in l and ('=PASS' in l or 'RESULT PASS' in l)]
+    raw_pass = raw_fail = 0
+    for p in sorted((HERE / 'rented_ubuntu_24.04' / 'run' / 'fetched' / 'tu' / 't').glob('r_*.txt')):
+        for l in p.read_text().splitlines():
+            raw_pass += l.startswith('PASS '); raw_fail += l.startswith(('FAIL ', 'NOT RUN', 'Traceback'))
     print('4. Rented machine: %s, kernel %s, fresh (no trace of FinalBoss before): %s'
           % (W['facts'][0].split('system="')[1].split('"')[0], W['facts'][0].split('kernel=')[1].split()[0], 'YES' if W['parts']['fresh'] else 'NO'))
     print('   Bundle %s (the test-key bundle of commit %s): %s' % (W['bundle_sha256'], W['commit'][:8], 'matches on the machine' if W['parts']['bundle']['matches'] and W['bundle_sha256'] == TEST_BUNDLE else 'DIFFERENT'))
     print('   %s' % W['parts']['install']['drift_line'])
-    print('   Tests: %d PASS, %d FAIL across %d test files | uninstall left nothing: %s | machine cost $%.2f'
-          % (passed, failed, len(tests), 'YES' if W['parts']['extra_uninstall']['nothing_left'] else 'NO', W['cost_by_balance_usd']))
-    if failed or not W['parts']['fresh'] or W['parts_not_held']: problems.append('the rented machine record is not clean')
+    print('   Tests, counted line by line in the raw outputs: %d PASS, %d FAIL across %d test files (the run summary says %d and %d)'
+          % (raw_pass, raw_fail, len(tests), passed, failed))
+    print('   Uninstall left nothing: %s | machine cost $%.2f' % ('YES' if W['parts']['extra_uninstall']['nothing_left'] else 'NO', W['cost_by_balance_usd']))
+    if failed or raw_fail or raw_pass != passed or not W['parts']['fresh'] or W['parts_not_held']: problems.append('the rented machine record is not clean')
 
     not_checked = T['ML-DSA-87 not checked'] + T['kernel Ed25519 not checked']
     print('\nCHECK=%s' % ('PASS' if not problems else 'FAIL: ' + '; '.join(problems)) + ('' if not not_checked else '  (signatures not checked for lack of a key: %d)' % not_checked))
