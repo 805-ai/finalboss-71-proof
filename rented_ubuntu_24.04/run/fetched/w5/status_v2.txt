@@ -1,0 +1,11 @@
+release  fb-1.0.0-test.20261202.b71f-7252c7d76864 (all bundle)
+engines  boss-gate, beast, cdt
+installed 2026-12-03T15:23:48.661241Z
+folder   /opt/finalboss/releases/fb-1.0.0-test.20261202.b71f-7252c7d76864-83969a66c6d1
+key      TEST KEY 270dcf88651fce2c8a5979aebe9540259976631761b48fab0f4a27c6eb45e561 (TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only))  TEST_KEY=YES (a test build, not a release)
+service  finalboss-netns        active
+service  finalboss-sidecar      active
+service  finalboss-cdt-signer   active
+service  finalboss-cdt          active
+sidecar  listens at 10.77.0.1:3128 (the proxy address for a service of your own behind it: http://10.77.0.1:3128)
+gate     kernel gate not loaded now (it is loaded for a run, not by a service)

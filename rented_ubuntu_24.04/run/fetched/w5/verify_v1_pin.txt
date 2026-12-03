@@ -1,0 +1,21 @@
+PASS install receipts, the sidecar receipt verifier work/sidecar/fb_sidecar_verify.py, both signatures required: VERIFY=PASS receipts=29 decisions={'ALLOW': 14} forwarded=0 refused=0 signatures=ed25519+ml-dsa-87
+PASS install receipts: 29 records; Ed25519 and ML-DSA-87 halves, hashes, chain, key names, one outcome per step, checks before side effects
+PASS seal: status INSTALLED, counts every receipt before it, names the tip; seal b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad
+PASS release signature, both halves, under release key 270dcf88651fce2c8a5979aebe9540259976631761b48fab0f4a27c6eb45e561; checked against the key id this box recorded at install (/etc/finalboss/install.json)
+NOTE you gave no key id: the line above compares this box with its own record. To check against your order sheet: sudo finalboss verify-install --trust <release key id from your order sheet>
+PASS manifest matches the signed list
+PASS installed files: 1715 of 1715 match the signed manifest (drift check)
+PASS official engine lock: 1619 of 1619 lines of OFFICIAL_ENGINES.sha256 for the installed engines match (the list holds 1625 lines; the other 6 are not under an installed engine's folders and are not counted here: the manifest line above checks every installed file)
+PASS your pin: SEAL and INSTALL_KEY equal what you wrote down
+NOTE mode: local-unattested
+PASS service finalboss-netns.service: enabled, active
+PASS service finalboss-sidecar.service: enabled, active
+PASS service finalboss-cdt-signer.service: enabled, active
+PASS service finalboss-cdt.service: enabled, active
+PASS the FinalBoss folders are root's alone (owner root, mode 0700): a plain user cannot enter /opt/finalboss, /etc/finalboss, /var/lib/finalboss, /var/log/finalboss
+PASS every one of the 16171 folders, files and links under them is owned by root
+PASS no world-writable file or folder under them
+PASS the front door on the PATH (/usr/local/bin/finalboss) is the installer's own small file, byte for byte, owned by root, writable by root only
+NOTE kernel gate not loaded now (it is loaded for a run, not by a service)
+PASS no install private key on the box (made in memory, destroyed at the seal)
+VERIFY_INSTALL=PASS INTACT mode=local-unattested receipts=29 seal=b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)

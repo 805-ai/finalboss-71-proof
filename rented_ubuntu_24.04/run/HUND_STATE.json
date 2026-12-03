@@ -1,0 +1,30 @@
+{
+ "account_clean_after": true,
+ "agent_pid": 2904,
+ "balance_after": 57.5758,
+ "balance_before": 57.6058,
+ "boxes": {},
+ "bundle_sha256": "4522a869468a12bd51f4656f57f3a29903d6f7090b1472ffc80a8d5b73d0ae32",
+ "counts": {
+  "create_refused": 0,
+  "fail": 0,
+  "infra": 0,
+  "pass": 0
+ },
+ "deadline_unix": 1796312737.29229,
+ "deadline_utc": "2026-12-03T15:45:37Z",
+ "depots": [],
+ "driver_pid": 2894,
+ "ended_unix": 1796311891.6585603,
+ "ended_utc": "2026-12-03T15:31:31Z",
+ "halt": "",
+ "ids": [
+  "cmx7pbbjo001ajq07yfqywdmd"
+ ],
+ "n_target": 1,
+ "par": 1,
+ "rehearsal": false,
+ "ssh_key_id": "cmwi29bud002djv08k3sucfbo",
+ "started_unix": 1796311207.29229,
+ "started_utc": "2026-12-03T15:20:07Z"
+}

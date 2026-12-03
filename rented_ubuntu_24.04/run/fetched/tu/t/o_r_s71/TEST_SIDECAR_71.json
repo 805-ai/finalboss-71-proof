@@ -1,0 +1,415 @@
+{
+ "test": "test_sidecar_71.py",
+ "sidecar": "/opt/finalboss/releases/fb-1.0.0-test.20261202.b71f-7252c7d76864-83969a66c6d1/work/sidecar/fb_sidecar.py",
+ "sidecar_sha256": "395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf",
+ "verdict": "PASS",
+ "cases": 24,
+ "pass": 24,
+ "fail": 0,
+ "not_run": 0,
+ "results": [
+  {
+   "case": "B0 control, before the user is held: a program of the test user outside the namespace reaches the box's own listener",
+   "ok": true,
+   "detail": {
+    "the_program_said": "SENT",
+    "arrived_at": [
+     "tcp4"
+    ],
+    "listeners_up": [
+     "tcp4",
+     "udp4",
+     "tcp6"
+    ]
+   }
+  },
+  {
+   "case": "H0 control: a held program's output and exit code pass through run unchanged, and run adds no line of its own",
+   "ok": true,
+   "detail": {
+    "exit_code": 7,
+    "stdout": "out\n",
+    "stderr": "err\n"
+   }
+  },
+  {
+   "case": "H1 run refuses root, by number and by name: exit code 3, one line SIDECAR_RUN=REFUSED, nothing started (fails on build 7: it starts the program as root)",
+   "ok": true,
+   "detail": {
+    "0": {
+     "exit_code": 3,
+     "stderr_lines": 1,
+     "said": "SIDECAR_RUN=REFUSED the user is root (user number 0): the sidecar does not hold a root program, because root can write the box's own files and change ",
+     "started": false
+    },
+    "root": {
+     "exit_code": 3,
+     "stderr_lines": 1,
+     "said": "SIDECAR_RUN=REFUSED the user is root (user number 0): the sidecar does not hold a root program, because root can write the box's own files and change ",
+     "started": false
+    }
+   }
+  },
+  {
+   "case": "H2 a held program sees /run empty, while the box's own /run is not (fails on build 7: it sees all of it)",
+   "ok": true,
+   "detail": {
+    "entries_a_held_program_sees_in_run_and_var_run": [
+     "0",
+     "0"
+    ],
+    "entries_in_the_box_own_run": 44,
+    "stderr": ""
+   }
+  },
+  {
+   "case": "H3 a service of the box behind a file socket under /run: reached by the test user from outside the namespace, not by a held program (fails on build 7: it arrives)",
+   "ok": true,
+   "detail": {
+    "control_the_user_outside_reached_it": true,
+    "control_said": "SENT",
+    "the_held_program_said": "NO FileNotFoundError 2",
+    "arrived_from_the_held_program": false
+   }
+  },
+  {
+   "case": "H4 the box refuses what a program of the held user sends from outside the namespace (TCP, UDP, IPv6, loopback); the user nobody gets through (fails on build 7: all of it arrives)",
+   "ok": true,
+   "detail": {
+    "what_the_held_user_s_programs_outside_said": {
+     "tcp": "NO ConnectionRefusedError 111",
+     "udp": "NO PermissionError 1",
+     "tcp_over_ipv6": "NO TimeoutError None"
+    },
+    "arrived_from_them": [],
+    "control_nobody_arrived_at": [
+     "tcp4"
+    ],
+    "control_said": "SENT",
+    "jumps_for_the_user_in_OUTPUT": 1,
+    "listeners_up": [
+     "tcp4",
+     "udp4",
+     "tcp6"
+    ]
+   }
+  },
+  {
+   "case": "H5 run refuses while a program of the held user runs outside the namespace, names it, and starts with --allow-outside-programs (fails on build 7: no such look)",
+   "ok": true,
+   "detail": {
+    "with_a_program_outside": {
+     "exit_code": 3,
+     "said": "SIDECAR_RUN=REFUSED 1 program(s) of the user fbt71 run outside the namespace (sleep (pid 22874)). A held program of the same user can walk into their view of the box through /proc and, on many systems"
+    },
+    "with_--allow-outside-programs": 0,
+    "after_that_program_ended": 0,
+    "stderr_b": ""
+   }
+  },
+  {
+   "case": "H6 the fence for the user comes back: by a second netns-up (the list survives), by the next run, and by a serving sidecar within seconds with a signed FENCE record",
+   "ok": true,
+   "detail": {
+    "jumps_at_start": 1,
+    "after_taking_them_out": 0,
+    "after_a_second_netns_up": 1,
+    "netns_up_exit_code": 0,
+    "after_the_next_run": 1,
+    "run_exit_code": 0,
+    "sidecar_listening": true,
+    "guard_put_it_back_after_s": 1.3,
+    "signed_FENCE_records": [
+     [
+      "PUT_BACK",
+      [
+       "IPv4: no jump to FBHELD-fbsc71 among the first rules of OUTPUT for the held user(s) 1000"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "case": "H7 held-release takes the user off the fence (its programs outside get through again); the next run puts it back on",
+   "ok": true,
+   "detail": {
+    "held_release_said": "HELD_RELEASE={\"netns\": \"fbsc71\", \"note\": \"programs of this user that run outside the namespace can send again; run puts the user back on the fence at its next start\", \"still_held\": [], \"uid\": 1000, \"w",
+    "jumps_after_release": 0,
+    "released_user_arrived_at": [
+     "tcp4"
+    ],
+    "jumps_after_the_next_run": 1,
+    "held_again_said": "NO ConnectionRefusedError 111",
+    "arrived_when_held_again": [],
+    "released_said": "SENT"
+   }
+  },
+  {
+   "case": "H8 the kernel starts no helper for a held program's key request: request_key WITH callout information is refused (errno 1), a plain search is not; outside the same call is not refused (fails on build 7)",
+   "ok": true,
+   "detail": {
+    "a_held_program_got": "with_callout:errno=1 without_callout:errno=126",
+    "control_the_user_nobody_outside_got": "with_callout:errno=128 without_callout:errno=126",
+    "stderr": ""
+   }
+  },
+  {
+   "case": "H9 a held program cannot take the cover off /run in a user namespace of its own (or the box lets a plain user make none)",
+   "ok": true,
+   "detail": {
+    "the_box_lets_a_plain_user_make_a_user_namespace": false,
+    "unshare_said": "unshare: write failed /proc/self/uid_map: Operation not permitted"
+   }
+  },
+  {
+   "case": "H10 a folder the caller left open is closed: a held program cannot walk to the box's /run through it (fails on build 7: it lists the box's /run)",
+   "ok": true,
+   "detail": {
+    "the_held_program_said": "handle_closed errno=2"
+   }
+  },
+  {
+   "case": "H11 run refuses a start folder that lies under /run (fails on build 7: the program starts there)",
+   "ok": true,
+   "detail": {
+    "exit_code": 3,
+    "said": "SIDECAR_RUN=REFUSED this command was started in the folder /run, which lies in /run: a held program sees that folder empty. Nothing was started. Fix: start it from another folder (cd /)",
+    "stdout": ""
+   }
+  },
+  {
+   "case": "H12 --run-keep leaves one named folder under /run in sight, and nothing else; a folder that is not under a cover is refused",
+   "ok": true,
+   "detail": {
+    "the_held_program_saw": "kept-71\nfb71-keep ",
+    "stderr": "",
+    "a_folder_outside_the_cover_is_refused": 3,
+    "said": "SIDECAR_RUN=REFUSED --run-keep /etc: it does not lie under a folder that is covered (/run). Nothing was started"
+   }
+  },
+  {
+   "case": "H13 run-check starts nothing and says what run would do; its count of file sockets names the stand-in in /tmp and none under /run",
+   "ok": true,
+   "detail": {
+    "exit_code": 0,
+    "would": "start the program",
+    "hidden": [
+     "/run"
+    ],
+    "file_sockets_count": 1,
+    "first": [
+     "/tmp/fb71-standin.sock"
+    ],
+    "cut_short_after_s": null,
+    "seconds": 4.57,
+    "not_walked": [
+     "/proc/sys/fs/binfmt_misc (autofs)"
+    ],
+    "error": null,
+    "fence_rules": {
+     "ip6tables": "works",
+     "iptables": "works"
+    },
+    "weak_points": [
+     "it has a login shell (/bin/bash): a held program can write its login files, and what it plants there runs outside the namespace at the next login, where the fence for the user refuses what it sends itself and nothing keeps it from the box's services"
+    ],
+    "fence_for_this_user": "stands",
+    "nothing_was_sent_to_the_stand_in": true,
+    "processes_before": 182
+   }
+  },
+  {
+   "case": "H14 a \"--\" among the program's own words reaches the program (fails on build 7: it is taken out)",
+   "ok": true,
+   "detail": {
+    "the_program_got": "a|--|b|",
+    "stderr": ""
+   }
+  },
+  {
+   "case": "H15 a held program cannot type into the terminal of the session it was started from (fails on build 7 where the kernel still allows such typing: the characters go in)",
+   "ok": true,
+   "detail": {
+    "on_the_terminal": "TIOCSTI=refused errno=5",
+    "dev.tty.legacy_tiocsti": "0",
+    "who_refuses": "the kernel by itself, for every plain program"
+   }
+  },
+  {
+   "case": "H17 the memory of a held program that dies goes to no one: its dump limit is 1 and cannot be raised, and the kernel says so in its own log where the box has a crash program (fails on build 7: the limit is the caller's)",
+   "ok": true,
+   "detail": {
+    "a_held_program_reads_its_limit_as": "limit=1,1 raise_it=refused",
+    "the_box_hands_dead_programs_to": "|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E",
+    "the_dying_program_ended_with": -11,
+    "kernel_log_lines_that_name_the_limit_before_and_after": [
+     0,
+     1
+    ],
+    "note": null,
+    "stderr": ""
+   }
+  },
+  {
+   "case": "H18 two sidecars serve on one box: in eight looks of each guard neither puts its fence back, both keep serving, nothing from inside reaches the box's listener (fails on build 7: each takes the first firewall place from the other at every look, with a signed record each time)",
+   "ok": true,
+   "detail": {
+    "second_namespace": "fbsc71b",
+    "its_range": "172.29.78.0/24",
+    "fence_lines_in_the_two_logs_before_the_eight_looks": [
+     0,
+     0
+    ],
+    "after_them": [
+     0,
+     0
+    ],
+    "both_serving": [
+     true,
+     true
+    ],
+    "places_of_the_two_jumps_in_the_box_rules": {
+     "INPUT": [
+      1,
+      0
+     ],
+     "FORWARD": [
+      1,
+      0
+     ]
+    },
+    "a_held_program_straight_at_the_box_listener": "NO ConnectionRefusedError 111",
+    "arrived_at": [],
+    "last_fence_line_of_each": [
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "case": "H19 the guard still acts: rules in the form of another sidecar's jumps in front are let be; a rule of another kind in front of the pair's jump, or of the held user's jump, is found and the fence is put back in front of it (fails on build 7: it takes its place back from the look-alike too, and it has no fence for held users)",
+   "ok": true,
+   "detail": {
+    "user_number_nobody_has": 64001,
+    "held_jumps_of_the_test_user": 1,
+    "made_up_rules_went_in": [
+     0,
+     0,
+     0
+    ],
+    "put_backs_while_rules_in_the_form_of_another_sidecar_stood_in_front": 0,
+    "places_then": {
+     "the_look_alike_in_INPUT": 0,
+     "the_pair_jump_in_INPUT": 1,
+     "the_look_alike_in_OUTPUT": 0,
+     "the_held_jump_in_OUTPUT": 1
+    },
+    "a_rule_of_another_kind_in_front_of_the_pair_jump": {
+     "put_back_lines": 1,
+     "place_of_the_pair_jump_after": 1,
+     "place_of_that_rule_after": 2
+    },
+    "a_rule_of_another_kind_in_front_of_the_held_jump": {
+     "put_back_lines": 1,
+     "place_of_the_held_jump_after": 0,
+     "place_of_that_rule_after": 1
+    },
+    "still_serving": true
+   }
+  },
+  {
+   "case": "H20 the filter for socket families, read by this test: the four kept families pass, every other family is \"address family not supported\", io_uring and socket through the multiplexed call of 32-bit x86 are \"not implemented\", every other call passes (fails before 2026-12-02: no such filter)",
+   "ok": true,
+   "detail": {
+    "calls_put_to_the_filter": 198,
+    "answered_otherwise_than_expected": [],
+    "families_kept": [
+     1,
+     2,
+     10,
+     16
+    ],
+    "processor_types": [
+     "aarch64",
+     "x86_64"
+    ],
+    "scope": "the filter program as this test reads it, not the kernel: H21 and H22 are the kernel's answers"
+   }
+  },
+  {
+   "case": "H21 a held program opens unix, inet, inet6 and netlink sockets as before; the hypervisor-socket family and two others are answered \"address family not supported\", io_uring \"not implemented\"; with --allow-other-sockets it gets what the box gives (fails before 2026-12-02: they open)",
+   "ok": true,
+   "detail": {
+    "a_held_program_gets": {
+     "alg": "EAFNOSUPPORT",
+     "inet": "OPEN",
+     "inet6": "OPEN",
+     "io_uring": "ENOSYS",
+     "netlink": "OPEN",
+     "packet": "EAFNOSUPPORT",
+     "unix": "OPEN",
+     "unix pair": "OPEN",
+     "vsock": "EAFNOSUPPORT"
+    },
+    "with_allow_other_sockets_it_gets": {
+     "alg": "OPEN",
+     "inet": "OPEN",
+     "inet6": "OPEN",
+     "io_uring": "OPEN",
+     "netlink": "OPEN",
+     "packet": "EPERM",
+     "unix": "OPEN",
+     "unix pair": "OPEN",
+     "vsock": "OPEN"
+    },
+    "opened_by_the_box_itself_beyond_the_four": [
+     "alg",
+     "vsock",
+     "io_uring"
+    ]
+   }
+  },
+  {
+   "case": "H22 the same through the 32-bit call gate of x86: the multiplexed socket call is answered \"not implemented\", the direct call gives an inet socket and refuses the hypervisor-socket family, io_uring is \"not implemented\" (fails before 2026-12-02: all of them open)",
+   "ok": true,
+   "detail": {
+    "a_held_program_gets": {
+     "getpid through the 32-bit gate": true,
+     "ring": "ENOSYS",
+     "socket alg": "EAFNOSUPPORT",
+     "socket inet": "fd",
+     "socket vsock": "EAFNOSUPPORT",
+     "socketcall alg": "ENOSYS",
+     "socketcall inet": "ENOSYS",
+     "socketcall vsock": "ENOSYS"
+    },
+    "with_allow_other_sockets_it_gets": {
+     "getpid through the 32-bit gate": true,
+     "ring": "fd",
+     "socket alg": "fd",
+     "socket inet": "fd",
+     "socket vsock": "fd",
+     "socketcall alg": "fd",
+     "socketcall inet": "fd",
+     "socketcall vsock": "fd"
+    }
+   }
+  },
+  {
+   "case": "H16 netns-down takes the fence for held users, its chain and the list away, names the users it released, and they get through again",
+   "ok": true,
+   "detail": {
+    "netns_down_said": "NETNS_DOWN_HELD_USERS_RELEASED={\"netns\": \"fbsc71\", \"note\": \"programs of these users are no longer refused by the box; look at what a held program left in their home folders before they log in or get services again\", \"users\": [{\"name\": \"fbt71\", \"uid\": 1000}]}\nNETNS_DOWN=fbsc71",
+    "users_it_named": [
+     1000
+    ],
+    "rules_left_that_name_the_chain": [],
+    "list_file_still_there": false,
+    "the_user_outside_arrives_again_at": [
+     "tcp4"
+    ],
+    "said": "SENT"
+   }
+  }
+ ]
+}

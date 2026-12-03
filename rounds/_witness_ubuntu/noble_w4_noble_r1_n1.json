@@ -1,0 +1,70 @@
+{
+ "capture": "/root/fbvm/witness/noble_w4_noble_r1/n1.pcap",
+ "capture_sha256": "59298ea43c8b297f545596c62a4e5fffc64f5c11e42def5c54bf79ae5f1e4266",
+ "control_seen": 2,
+ "control_seen_at_s": [
+  0.0,
+  110.458
+ ],
+ "counts": {
+  "cut": 0,
+  "frames": 4,
+  "from_the_machine": 3,
+  "to_the_machine_or_others": 1,
+  "with_a_source_address_nobody_named": 0
+ },
+ "expected": {
+  "ff02::1 udp port 9": {
+   "bytes": 221,
+   "first_s": 0.0,
+   "frames": 2,
+   "last_s": 110.458,
+   "payload_bytes": 97,
+   "why": "the witness's own control packet on the all-nodes address, sent on purpose"
+  },
+  "ff02::2 icmp6": {
+   "bytes": 70,
+   "first_s": 53.959,
+   "frames": 1,
+   "last_s": 53.959,
+   "payload_bytes": 8,
+   "why": "IPv6 housekeeping of the card on its own wire (neighbor and router messages to link-scope group addresses; no router forwards them); seen in the idle baseline of 2026-12-02"
+  }
+ },
+ "expected_rules": [
+  {
+   "dport": 9,
+   "dst": "ff02::1",
+   "proto": "udp",
+   "why": "the witness's own control packet on the all-nodes address, sent on purpose"
+  },
+  {
+   "dport": 67,
+   "dst": "255.255.255.255",
+   "proto": "udp",
+   "why": "the machine's own network service asking for an address on the test wire between the two machines (nobody answers there); seen in the idle baseline of 2026-12-02"
+  },
+  {
+   "dst": "ff02::/16",
+   "proto": "icmp6",
+   "why": "IPv6 housekeeping of the card on its own wire (neighbor and router messages to link-scope group addresses; no router forwards them); seen in the idle baseline of 2026-12-02"
+  },
+  {
+   "dst": "fe80::/10",
+   "proto": "icmp6",
+   "why": "IPv6 housekeeping of the card on its own wire (neighbor messages to a link-local address; no router forwards them)"
+  }
+ ],
+ "known_peers": [
+  "52:54:00:fb:01:02"
+ ],
+ "machine_card": "52:54:00:fb:01:01",
+ "marker_hits": {},
+ "markers": 1,
+ "outside_the_list": {},
+ "reader": "fb_witness_pcap.py 1.1 (2026-12-02)",
+ "source_addresses_other_than_the_card": {
+  "52:54:00:fb:01:02": 1
+ },
+ "verdict": "WITNESS=NOTHING_OUTSIDE_THE_LIST"
+}

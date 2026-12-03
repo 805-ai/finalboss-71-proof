@@ -1,0 +1,5 @@
+PASS K1 the list is written and read back | {"read_back": [4242, 4243]}
+PASS K2 the new file is synced before it gets the list's name | {"calls_in_order": [["sync", "file", 533737], ["rename", "fbunit.json.tmp", "fbunit.json"], ["sync", "folder", 533736]]}
+PASS K3 the folder is synced after the rename (fails before the fourth part of 7.1) | {"folder_syncs_after_the_rename": 1, "folder_syncs_in_all": 1}
+PASS K4 no .tmp file is left beside the list | {"files": ["fbunit.json"]}
+TEST_HELD_SYNC_71=PASS cases=4 failed=none sidecar_sha256=395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf (unit level: the calls and their order, not a machine losing power)

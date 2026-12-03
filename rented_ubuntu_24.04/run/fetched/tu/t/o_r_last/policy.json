@@ -1,0 +1,96 @@
+{
+ "default": "deny",
+ "rules": [
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8088
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true,
+   "name": "last_post",
+   "hosts": [
+    "post.test"
+   ],
+   "methods": [
+    "POST"
+   ],
+   "path_exact": [
+    "/echo"
+   ]
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8088
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true,
+   "name": "last_get",
+   "hosts": [
+    "get.test"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_exact": [
+    "/data"
+   ]
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8088
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true,
+   "name": "last_pass",
+   "hosts": [
+    "pass.test"
+   ],
+   "methods": [
+    "POST"
+   ],
+   "path_exact": [
+    "/echo"
+   ],
+   "pass_headers": [
+    "X-Trace"
+   ]
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8088
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true,
+   "name": "last_open",
+   "hosts": [
+    "open.test"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_prefixes": [
+    "/files/"
+   ]
+  }
+ ]
+}

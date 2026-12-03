@@ -1,0 +1,871 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "case": "T1 allowed GET: 200, ALLOW receipt written and verified before the forward, TERMINAL after",
+      "ok": true,
+      "detail": {
+        "curl": "{\"ok\":true,\"data\":\"public-data-123\"} [200]",
+        "receipt_ts": "2026-12-03T15:24:21.465917Z",
+        "forward_ts": "2026-12-03T15:24:21.471581Z",
+        "terminal": "CLOSED",
+        "subject_exe": "/usr/bin/curl"
+      }
+    },
+    {
+      "case": "T2 POST on a GET-only rule: 403, DENY receipt, upstream saw nothing",
+      "ok": true,
+      "detail": {
+        "curl": "denied by policy: DEFAULT_DENY\n [403]",
+        "deny_reason": "DEFAULT_DENY"
+      }
+    },
+    {
+      "case": "T3 CONNECT to a host outside the policy: refused, DENY receipt",
+      "ok": true,
+      "detail": {
+        "curl": "[000] CONNECT tunnel failed, response 403"
+      }
+    },
+    {
+      "case": "T4 same host and uid, wrong binary (python): refused on the kernel-derived exe, DENY receipt names it",
+      "ok": true,
+      "detail": {
+        "exe": "/usr/bin/python3.12",
+        "exe_sha256": "e50d468e8b0adfb0"
+      }
+    },
+    {
+      "case": "T5 containment: fenced host port, public IP, UDP and DNS all fail from inside; canary received nothing",
+      "ok": true,
+      "detail": {
+        "fenced_port": "rc=7",
+        "public_ip": "rc=7",
+        "udp": "udp fail PermissionError",
+        "dns_tcp": "fail OSError",
+        "canary_tcp": 0,
+        "canary_udp": 0,
+        "netns": "NETNS_UP={\"app_if\": \"fba-fbsctest\", \"app_ip\": \"172.29.77.2\", \"default_route\": null, \"host_fence\": {\"applied\": true, \"chain\": \"FBFENCE-fbsctest\", \"held\": \"no-held-user\", \"held_chain\": \"FBHELD-fbsctest\""
+      }
+    },
+    {
+      "case": "T6 the application cannot read the private key or write the receipt store",
+      "ok": true,
+      "detail": {
+        "out": "DENIED\nDENIED"
+      }
+    },
+    {
+      "case": "T11 permitted name resolving to a private address (rebinding): refused with RESOLVED_PRIVATE, receipt carries the address",
+      "ok": true,
+      "detail": {
+        "curl": "denied by policy: RESOLVED_PRIVATE:127.0.0.1\n [403]",
+        "reason": "RESOLVED_PRIVATE:127.0.0.1"
+      }
+    },
+    {
+      "case": "T1-T6,T11 verifier on the real run: VERIFY=PASS",
+      "ok": true,
+      "detail": {
+        "tail": "VERIFY=PASS receipts=7 decisions={'ALLOW': 1, 'DENY': 4} forwarded=1 refused=4 signatures=ed25519+ml-dsa-87 -> /root/tu/t/o_r_sidecar/run1/VERIFY.json"
+      }
+    },
+    {
+      "case": "T7 FAIL CLOSED: policy says ALLOW but the receipt cannot be written (store full, ENOSPC): refused (403 or dropped), nothing forwarded, no ALLOW receipt",
+      "ok": true,
+      "detail": {
+        "curl": "denied: receipt path failed (fail closed)\n [403]",
+        "df": "tmpfs                 64    64         0 100% /root/tu/t/o_r_sidecar/fullmnt",
+        "allow_receipts_on_disk": 0,
+        "log_tail": "SIDECAR=CONNECTION_LOG_WRITE_FAILED OSError 3ea635e5-39ae-4746-a8f9-82be8f2384b2"
+      }
+    },
+    {
+      "case": "T8 env mode (no namespace): state file says bypassable=true and a direct socket from the app reaches the canary",
+      "ok": true,
+      "detail": {
+        "state": true,
+        "canary_got_bypass": true
+      }
+    },
+    {
+      "case": "T9 verifier catches a forwarded connection with no receipt (tampered CONNECTIONS.jsonl): V4 FAIL",
+      "ok": true,
+      "detail": {
+        "line": "FAIL V4_receipt_before_every_forward 2 forwarded connections, 1 without a prior matching ALLOW receipt [('no ALLOW receipt', 'forged')]"
+      }
+    },
+    {
+      "case": "T10 verifier catches an edited receipt body: V1/V2 FAIL",
+      "ok": true,
+      "detail": {
+        "v1": "FAIL V1_hashes 7 receipts, 1 bad hashes"
+      }
+    },
+    {
+      "case": "T12 every receipt carries signature_pq (ML-DSA-87) and the verifier checks it: V2b PASS, signatures=ed25519+ml-dsa-87, private half 0600",
+      "ok": true,
+      "detail": {
+        "receipts": 7,
+        "with_signature_pq": 7,
+        "v2b": [
+          "PASS V2b_pq_signatures 7 receipts, 0 without a valid ML-DSA-87 signature (public key sha256 ee0c105382eaa53e67c7c05fd1aa6a044c8750810e34147564073b18033db76f)"
+        ],
+        "state_signatures": "ed25519+ml-dsa-87",
+        "pq_pub_sha256": "ee0c105382eaa53e67c7c05fd1aa6a044c8750810e34147564073b18033db76f"
+      }
+    },
+    {
+      "case": "T13 FORGE LATER: a receipt rewritten and the whole chain re-signed with the real Ed25519 key passes V1 V2 V3 V4 and FAILS V2b (the ML-DSA-87 half); an unedited re-sign still passes",
+      "ok": true,
+      "detail": {
+        "control": "VERIFY=PASS receipts=7 decisions={'ALLOW': 1, 'DENY': 4} forwarded=1 refused=4 signatures=ed25519+ml-dsa-87 ->",
+        "forged": [
+          "PASS V1_hashes 7 receipts, 0 bad hashes",
+          "PASS V2_signatures 0 bad signatures (public key eEsyCn9bEPJS...)",
+          "FAIL V2b_pq_signatures 7 receipts, 4 without a valid ML-DSA-87 signature (public key sha256 ee0c105382eaa53e67c7c05fd1aa6a044c8750810e34147564073b1803",
+          "PASS V3_chain 0 breaks",
+          "VERIFY=FAIL receipts=7 decisions={'ALLOW': 1, 'DENY': 4} forwarded=1 refused=4 signatures=ed25519+ml-dsa-87 -> /root/tu/t/o_r_sidecar/run13_forged/VER"
+        ],
+        "edited_receipt": 3
+      }
+    },
+    {
+      "case": "T14 DOWNGRADE: with the second signature stripped the folder reads as ed25519-only when nothing is pinned; --require-pq FAILS it and the pinned ML-DSA-87 key FAILS it",
+      "ok": true,
+      "detail": {
+        "unpinned": "VERIFY=PASS receipts=7 decisions={'ALLOW': 1, 'DENY': 4} forwarded=1 refused=4 signatures=ed25519-only -> /root/tu/t/o_r",
+        "require_pq": [
+          "FAIL V2b_pq_signatures 7 receipts, 7 without a valid ML-DSA-87 signature (no SIDECAR_PUBKEY_MLDSA87.b64 in the folder)"
+        ],
+        "pinned": [
+          "FAIL V2b_pq_signatures 7 receipts, 7 without a valid ML-DSA-87 signature (no SIDECAR_PUBKEY_MLDSA87.b64 in the folder)"
+        ]
+      }
+    },
+    {
+      "case": "T15 single-signature key folder (keygen --ed25519-only): works, receipts v1 without signature_pq, verifier says ed25519-only; serve --require-pq refuses it",
+      "ok": true,
+      "detail": {
+        "keygen": "QLMo= signatures=ed25519-only (single signature, by request)",
+        "curl": "lic-data-123\"} [200]",
+        "receipts": 3,
+        "verify": "VERIFY=PASS receipts=3 decisions={'ALLOW': 1} forwarded=1 refused=0 signatures=ed25519-only -> /root/tu/t/o_r_",
+        "require_pq_rc": 2,
+        "require_pq_says": "SIDECAR=REFUSED --require-pq: the key folder /root/tu/t/o_r_sidecar/keys_single has no ML-DSA-87 key (run keygen again without --ed25519-onl"
+      }
+    },
+    {
+      "case": "T16 without pqcrypto: keygen REFUSES (no silent single-signature key) and a key folder that has an ML-DSA-87 key REFUSES to serve",
+      "ok": true,
+      "detail": {
+        "keygen_rc": 2,
+        "keygen_says": "KEYGEN=REFUSED the ML-DSA-87 half needs pqcrypto==0.4.0 (python3 -m pip install pqcrypto==0.4.0). For a single",
+        "serve_rc": 2,
+        "serve_says": "SIDECAR=REFUSED this key folder has an ML-DSA-87 key but pqcrypto==0.4.0 is not installed; refusing to run single-signed"
+      }
+    },
+    {
+      "case": "T17 timestamp from one clock read: 0.5 ms into a new second, with the coarse clock 4 ms behind, the stamp names the new second",
+      "ok": true,
+      "detail": {
+        "got_want": "2026-11-06T21:20:00.000499Z 2026-11-06T21:20:00 SAME",
+        "err": ""
+      }
+    },
+    {
+      "case": "T18 around the fence from inside: TCP and UDP over IPv6 and UDP-Lite over IPv4 reach no host listener; IPv6 is off on the host end of the pair",
+      "ok": true,
+      "detail": {
+        "tries": "udp6 OSError; udplite PermissionError; tcp6 OSError",
+        "host_listeners_got": {
+          "tcp6": 0,
+          "udp6": 0,
+          "udplite": 0
+        },
+        "disable_ipv6_host_end": "1",
+        "host_link_local": "fe80::1",
+        "listeners_up": [
+          "tcp4:9000",
+          "udp4:9001",
+          "tcp6:9100",
+          "udp6:9101",
+          "udplite4:9102"
+        ],
+        "listeners_this_host_could_not_open": {}
+      }
+    },
+    {
+      "case": "T19 a restart of the sidecar and a second netns-up: the program running inside keeps its network (200 before and after), no byte reaches the host listeners, the second START continues the chain",
+      "ok": true,
+      "detail": {
+        "allowed_200_before": 9,
+        "allowed_200_after": 14,
+        "second_netns_up_kept": true,
+        "host_listeners_got": {
+          "tcp": 0,
+          "udp": 0
+        },
+        "start_records": 2,
+        "second_start_continues": true,
+        "verify": "VERIFY=PASS receipts=50 decisions={'ALLOW': 24} forwarded=24 refused=0 signatures=ed25519+ml-dsa-87 -> /root/t"
+      }
+    },
+    {
+      "case": "T20 the fence cannot be put up (the firewall tool fails): netns-up says no (exit 3) and leaves no open link, new or kept; the sidecar refuses to serve (exit 2) with a signed record; with the tool back, all of it comes back",
+      "ok": true,
+      "detail": {
+        "new_namespace": {
+          "rc": 3,
+          "says": "NETNS_UP=REFUSED the fence could not be put up: iptables -I INPUT 1 -i fbh-fbsct20 -j DROP: the test stub: iptables is broken; iptables -I FORWARD 1 -",
+          "link": "ABSENT"
+        },
+        "kept_namespace": {
+          "rc": 3,
+          "link": "DOWN"
+        },
+        "serve": {
+          "rc": 2,
+          "says": "the namespace: iptables -I OUTPUT 1 -o fba-fbsctest -j DROP: the test stub: iptables is broken); the pair is cut; fix: systemctl restart finalboss-netns finalboss-sidecar",
+          "fence_records": [
+            "CANNOT_PUT_BACK_PAIR_CUT"
+          ],
+          "link": "DOWN"
+        },
+        "tool_back": {
+          "rc": 0,
+          "link": "UP",
+          "rules_naming_the_pair": 6
+        }
+      }
+    },
+    {
+      "case": "T21 the fence is flushed while the sidecar serves: within 4 s it is back with a signed FENCE record; after that the host listener gets nothing and allowed traffic still passes",
+      "ok": true,
+      "detail": {
+        "rules_before": 6,
+        "after_the_flush": 0,
+        "four_seconds_later": 6,
+        "fence_records": [
+          [
+            "PUT_BACK",
+            "guard"
+          ]
+        ],
+        "host_listener_got": 0,
+        "direct_try": "rc=7",
+        "allowed": " [200]",
+        "verify": "VERIFY=PASS receipts=4 decisions={'ALLOW': 1} forwarded=1 refused=0 signatures=ed25519+ml-dsa-87 -> /root/tu/t"
+      }
+    },
+    {
+      "case": "T22 a cut-off last line (half a record): the sidecar comes back, the piece is moved aside with its SHA-256, the START record names it and continues the chain, the record verifies",
+      "ok": true,
+      "detail": {
+        "came_back": true,
+        "allowed_after": " [200]",
+        "every_line_whole": true,
+        "start_records": 2,
+        "torn_tail_in_start": {
+          "at_offset": 21429,
+          "bytes": 102,
+          "kept_in": "RECEIPTS.torn",
+          "sha256": "e08f7da0d138aa369d93489d43ffa021c506028ced1e789487600439ed51cfcf",
+          "ts": "2026-12-03T15:24:52.275768Z"
+        },
+        "piece_sha256": "e08f7da0d138aa369d93489d43ffa021c506028ced1e789487600439ed51cfcf",
+        "verify": "VERIFY=PASS receipts=6 decisions={'ALLOW': 2} forwarded=2 refused=0 signatures=ed25519+ml-dsa-87 -> /root/tu/t",
+        "log_tail": "SIDECAR=STOPPED receipts=3 connections=1"
+      }
+    },
+    {
+      "case": "T23 records removed between two runs: the next START says records are missing (a gap) and the checker FAILS it (V8). With only the receipts gone the connection log still names them, so V4 fails too and accepting the gap does not turn the verdict; with the whole record gone, the verdict passes only when the loss is accepted by name",
+      "ok": true,
+      "detail": {
+        "receipts_only": {
+          "records_before": 3,
+          "pointer_count_in_the_gap": 3,
+          "allowed_after": true,
+          "rc": 1,
+          "v8": true,
+          "v4_fails": true,
+          "rc_accepted": 1,
+          "v8_accepted": true,
+          "v4_fails_accepted": true,
+          "checker": [
+            "FAIL V8_no_missing_records 1 starts; 1 record(s) say records are missing or the file moved, 0 of them accepted by name (first not accepted: receipt cf"
+          ]
+        },
+        "whole_record": {
+          "records_before": 3,
+          "pointer_count_in_the_gap": 3,
+          "allowed_after": true,
+          "rc": 1,
+          "v8": true,
+          "v4_fails": false,
+          "rc_accepted": 0,
+          "v8_accepted": true,
+          "v4_fails_accepted": false,
+          "checker": [
+            "FAIL V8_no_missing_records 1 starts; 1 record(s) say records are missing or the file moved, 0 of them accepted by name (first not accepted: receipt 40"
+          ]
+        }
+      }
+    },
+    {
+      "case": "T24 two connections open when the sidecar is killed (kill -9), the older one already named in the head pointer, and a third open at a clean stop: each ALLOW gets exactly one TERMINAL (INDETERMINATE), the checker passes V5",
+      "ok": true,
+      "detail": {
+        "allow_receipts": 3,
+        "second_allow_seen_before_the_kill": true,
+        "open_after_the_kill": 2,
+        "open_allows_named_in_the_head_pointer_at_the_kill": 1,
+        "open_after_the_next_start": 0,
+        "open_after_the_clean_stop": 0,
+        "closed_at_a_start": 2,
+        "closed_at_a_stop": 1,
+        "outcomes": [
+          "INDETERMINATE",
+          "INDETERMINATE",
+          "INDETERMINATE"
+        ],
+        "verify": [
+          "PASS V5_terminal_per_allow 3 ALLOW receipts, 0 without exactly one TERMINAL; outcomes {'INDETERMINATE': 3}",
+          "VERIFY=PASS receipts=8 decisions={'ALLOW': 3} forwarded=3 refused=0 signatures=ed25519+ml-dsa-87 -> /root/tu/t/o_r_sidecar/run24/VERIFY.json"
+        ]
+      }
+    },
+    {
+      "case": "T25 a program behind the sidecar gets no new privileges: NoNewPrivs 1, an empty bounding set, and a setuid-root program stays the plain user",
+      "ok": true,
+      "detail": {
+        "status": {
+          "CapInh": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapAmb": "0000000000000000",
+          "NoNewPrivs": "1"
+        },
+        "setuid_root_program_ran_as_uid": "1000",
+        "the_plain_uid": 1000
+      }
+    },
+    {
+      "case": "T26 the record folder is 0700 and the receipts, the connection log and the state file are 0600, in a new folder and in one an older build left wider",
+      "ok": true,
+      "detail": {
+        "new_folder": {
+          "RECEIPTS.jsonl": "0o600",
+          "CONNECTIONS.jsonl": "0o600",
+          "SIDECAR_STATE.json": "0o600",
+          "folder": "0o700"
+        },
+        "folder_left_wider": {
+          "RECEIPTS.jsonl": "0o600",
+          "CONNECTIONS.jsonl": "0o600",
+          "SIDECAR_STATE.json": "0o600",
+          "folder": "0o700"
+        }
+      }
+    },
+    {
+      "case": "T27 a full disk in the middle of a run leaves no cut-off piece in the record: refused while full, served again after, every line whole, the record verifies",
+      "ok": true,
+      "detail": {
+        "before_full": " [200]",
+        "while_full": "denied: receipt path failed (fail closed)\n [403]",
+        "after_space_is_back": " [200]",
+        "every_line_whole": true,
+        "lines": 5,
+        "verify": "VERIFY=PASS receipts=5 decisions={'ALLOW': 2} forwarded=2 refused=1 signatures=ed25519+ml-dsa-87 -> /root/tu/t/o_r_sidecar/fullmnt"
+      }
+    },
+    {
+      "case": "T28 another tool takes the host's fence away while the sidecar serves and a program inside hammers the host's listeners the whole time: no byte arrives before the fence is back (a second fence stands inside the namespace); the program inside cannot change that fence; when root flushes it, it is put back with a signed record",
+      "ok": true,
+      "detail": {
+        "rules_inside_the_namespace": 5,
+        "host_rules": 6,
+        "host_rules_after_they_were_taken_away": 0,
+        "host_fence_back_after_s": 2.0,
+        "host_listeners_got_while_the_host_fence_was_gone": {
+          "tcp": 0,
+          "udp": 0
+        },
+        "the_program_inside_tried_to_flush_and_got": " rule set generation id: Permission denied (you must be root) | iptables v1.8.10 (nf_tables): Could not fetch rule set generation id: Permission denied (you must be root)",
+        "rules_inside_after_its_try": 5,
+        "rules_inside_after_root_flushed_them": 0,
+        "inside_fence_back": true,
+        "host_listeners_got_while_the_inside_fence_was_gone": {
+          "tcp": 0,
+          "udp": 0
+        },
+        "fence_records_event_at_inside": [
+          [
+            "PUT_BACK",
+            "guard",
+            false
+          ],
+          [
+            "PUT_BACK",
+            "guard",
+            true
+          ]
+        ],
+        "allowed_after": " [200]",
+        "verify": "VERIFY=PASS receipts=5 decisions={'ALLOW': 1} forwarded=1 refused=0 signatures=ed25519+ml-dsa-87 -> /root/tu/t"
+      }
+    },
+    {
+      "case": "T29 another tool changes the firewall a second time right after the sidecar put the fence back (the jump is taken out again between the put-back and the read-back): the sidecar does not give up: it cuts the link, puts the fence back again, reads it back, opens the link and keeps serving, with one signed record that says 2 tries",
+      "ok": true,
+      "detail": {
+        "the_second_change_was_made": true,
+        "sidecar_still_serving": true,
+        "sidecar_exit_code_if_it_stopped": null,
+        "fence_records_event_tries_cut_between": [
+          [
+            "PUT_BACK",
+            2,
+            true
+          ]
+        ],
+        "allowed_after": " [200]",
+        "direct_try_after": "rc=7",
+        "host_listeners_got": {
+          "tcp": 0,
+          "udp": 0
+        },
+        "link_after": "UP",
+        "host_rules_after": 6,
+        "verify": "VERIFY=PASS receipts=4 decisions={'ALLOW': 1} forwarded=1 refused=0 signatures=ed25519+ml-dsa-87 -> /root/tu/t",
+        "log_tail": [
+          "SIDECAR=FENCE_PUT_BACK at=guard tries=2 found=IPv4: the jump to FBFENCE-fbsctest is not the first rule of INPUT; IPv4: the jump to FBFENCE-fbsctest is not the first rule of FORWARD; IPv4: chain FBFENCE-fbsctest holds 0 rules, 4 expected",
+          "SIDECAR=STOPPED receipts=4 connections=1"
+        ]
+      }
+    },
+    {
+      "case": "T30 a range the box already uses: netns-up says no (exit code 3, the reason names what uses it), makes nothing and touches nothing: (a) an address of the box in the range, (b) a route into a part of it, (c) a wider route that covers it; (d) the same range free: made; (e) a pair that STANDS is kept when something takes its range later, and its record names what did; (f) a range that is in use, asked for while a pair stands on another range: refused, the standing pair untouched; (g) as (b), with the route standing only in another routing table (table 77)",
+      "ok": true,
+      "detail": {
+        "parts_as_wanted": "abcdefg",
+        "a": {
+          "ok": true,
+          "exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range 10.88.0.0/24 is already used on this box (address 10.88.0.9/24 on fbx30; route 10.88.0.0/24 dev fbx30 (table main)); nothin",
+          "standin_made": true
+        },
+        "b": {
+          "ok": true,
+          "exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range 10.88.0.0/24 is already used on this box (route 10.88.0.0/25 dev fbx30 (table main)); nothing was made and nothing that sto",
+          "standin_made": true
+        },
+        "c": {
+          "ok": true,
+          "exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range 10.88.0.0/24 is already used on this box (route 10.88.0.0/16 dev fbx30 (table main)); nothing was made and nothing that sto",
+          "standin_made": true
+        },
+        "g": {
+          "ok": true,
+          "exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range 10.88.0.0/24 is already used on this box (route 10.88.0.0/25 dev fbx30 (table 77)); nothing was made and nothing that stood",
+          "standin_made": true
+        },
+        "d": {
+          "ok": true,
+          "exit_code": 0,
+          "host_ip": "10.88.0.1",
+          "range_used_by_others": [],
+          "left": {
+            "namespace": true,
+            "host_link": "UP",
+            "host_rules": 6
+          }
+        },
+        "e": {
+          "ok": true,
+          "exit_code": 0,
+          "kept": true,
+          "range_used_by_others": [
+            "address 10.88.0.9/24 on fbx30",
+            "route 10.88.0.0/24 dev fbx30 (table main)"
+          ],
+          "line": "NETNS_UP=RANGE_ALSO_USED_BY_OTHERS {\"by\": [\"address 10.88.0.9/24 on fbx30\", \"route 10.88.0.0/24 dev fbx30 (table main)\"], \"pair\": \"kept, not",
+          "left": {
+            "namespace": true,
+            "host_link": "UP",
+            "host_rules": 6
+          },
+          "standin_made": true
+        },
+        "f": {
+          "ok": true,
+          "exit_code": 3,
+          "standing_pair_after": [
+            "UP",
+            "10.88.0.1/24"
+          ],
+          "left": {
+            "namespace": true,
+            "host_link": "UP",
+            "host_rules": 6
+          },
+          "said": "NETNS_UP=REFUSED the range 10.88.1.0/24 is already used on this box (address 10.88.1.9/24 on fbx30; route 10.88.1.0/24 dev fbx30 (table main)); nothin",
+          "standin_made": true
+        }
+      }
+    },
+    {
+      "case": "T31 the range is taken as given: with 10.89.0.128/25 both ends get addresses from INSIDE it (before: 10.89.0.1 and 10.89.0.2, outside the range that was named); a range with no room for two addresses, a text that is no range and an IPv6 range are refused in plain words, with nothing made",
+      "ok": true,
+      "detail": {
+        "exit_code": 0,
+        "host_ip": "10.89.0.129",
+        "app_ip": "10.89.0.130",
+        "prefixlen": 25,
+        "both_inside_the_range": [
+          true,
+          true
+        ],
+        "host_end_holds": [
+          "10.89.0.129/25"
+        ],
+        "refused": {
+          "10.89.1.0/32": {
+            "ok": true,
+            "exit_code": 3,
+            "left": {
+              "namespace": false,
+              "host_link": "ABSENT",
+              "host_rules": 0
+            },
+            "said": "NETNS_UP=REFUSED the range \"10.89.1.0/32\" cannot be used: its prefix /32 is outside /8 to /30 (the pair needs two addresses); noth"
+          },
+          "banana": {
+            "ok": true,
+            "exit_code": 3,
+            "left": {
+              "namespace": false,
+              "host_link": "ABSENT",
+              "host_rules": 0
+            },
+            "said": "NETNS_UP=REFUSED the range \"banana\" cannot be used: it is not an address range (the form is A.B.C.D/N, for example 10.77.0.0/24); "
+          },
+          "fd00::/64": {
+            "ok": true,
+            "exit_code": 3,
+            "left": {
+              "namespace": false,
+              "host_link": "ABSENT",
+              "host_rules": 0
+            },
+            "said": "NETNS_UP=REFUSED the range \"fd00::/64\" cannot be used: it is not an IPv4 range (IPv6 is switched off on the pair); nothing was mad"
+          }
+        }
+      }
+    },
+    {
+      "case": "T43 a range that is not wholly inside private address space is refused in plain words by netns-up AND by netns-check (exit code 3), with nothing made: public space, every address (0.0.0.0/0), link-local, the shared space 100.64.0.0/10, an IPv4 range written inside IPv6, a range just outside private space and one that reaches out of it; the control, a free range inside private space (172.16.90.0/24), is made (before: 8.8.8.0/24, 100.64.0.0/24, 169.254.10.0/24, 172.32.0.0/24 and 192.168.0.0/15 were taken as given)",
+      "ok": true,
+      "detail": {
+        "8.8.8.0/24": {
+          "ok": true,
+          "exit_code": 3,
+          "check_exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range \"8.8.8.0/24\" cannot be used: it is not wholly inside private address space (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16): the box would lose its way to the public addresses in it; nothing was made and noth"
+        },
+        "0.0.0.0/0": {
+          "ok": true,
+          "exit_code": 3,
+          "check_exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range \"0.0.0.0/0\" cannot be used: it is every address there is (0.0.0.0/0): the box would lose its way to everything; nothing was made and nothing that stood was touched; fix: give the sidecar a range the box "
+        },
+        "169.254.10.0/24": {
+          "ok": true,
+          "exit_code": 3,
+          "check_exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range \"169.254.10.0/24\" cannot be used: it lies in link-local space (169.254.0.0/16), which the box itself and the cloud metadata services use; nothing was made and nothing that stood was touched; fix: give th"
+        },
+        "100.64.0.0/24": {
+          "ok": true,
+          "exit_code": 3,
+          "check_exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range \"100.64.0.0/24\" cannot be used: it lies in the shared space of providers and VPNs (100.64.0.0/10); nothing was made and nothing that stood was touched; fix: give the sidecar a range the box does not use:"
+        },
+        "::ffff:10.90.0.0/120": {
+          "ok": true,
+          "exit_code": 3,
+          "check_exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range \"::ffff:10.90.0.0/120\" cannot be used: it is an IPv4 range written inside IPv6 (::ffff:A.B.C.D); give the plain IPv4 range, inside private space (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16); nothing was m"
+        },
+        "172.32.0.0/24": {
+          "ok": true,
+          "exit_code": 3,
+          "check_exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range \"172.32.0.0/24\" cannot be used: it is not wholly inside private address space (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16): the box would lose its way to the public addresses in it; nothing was made and n"
+        },
+        "192.168.0.0/15": {
+          "ok": true,
+          "exit_code": 3,
+          "check_exit_code": 3,
+          "left": {
+            "namespace": false,
+            "host_link": "ABSENT",
+            "host_rules": 0
+          },
+          "said": "NETNS_UP=REFUSED the range \"192.168.0.0/15\" cannot be used: it is not wholly inside private address space (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16): the box would lose its way to the public addresses in it; nothing was made and "
+        },
+        "control 172.16.90.0/24": {
+          "ok": true,
+          "exit_code": 0,
+          "host_ip": "172.16.90.1",
+          "left": {
+            "namespace": true,
+            "host_link": "UP",
+            "host_rules": 6
+          }
+        }
+      }
+    },
+    {
+      "case": "T32 another range with nothing else named: serve (no --listen) listens on the host address of the pair and run (no --proxy) hands the program that address: an allowed request passes, the state file and the START record name the address (before: both stayed on 10.77.0.1:3128 whatever range the pair had)",
+      "ok": true,
+      "detail": {
+        "netns_up_exit_code": 0,
+        "sidecar_serving": true,
+        "allowed_request": " [200]",
+        "state_file_listen": "10.90.0.1:3128",
+        "start_record_listen": [
+          "10.90.0.1:3128"
+        ],
+        "the_program_was_handed": "http://10.90.0.1:3128",
+        "verify": "VERIFY=PASS receipts=3 decisions={'ALLOW': 1} forwarded=1 refused=0 signatures=ed25519+ml-dsa-87 -> /root/tu/t",
+        "log_tail": [
+          "SIDECAR=LISTENING 10.90.0.1:3128 mode=netns netns=fbsct32 policy_hash=acbcc968b4b98178ddcd336956061bc82e76a1e1d47a62cf24ebe70080facad8 pub=eEsyCn9bEPJSnXjN signatures=ed25519+ml-dsa-87 out=/root/tu/t/o_r_sidecar/run32",
+          "SIDECAR=STOPPED receipts=3 connections=1"
+        ]
+      }
+    },
+    {
+      "case": "T33 the port of the sidecar answers only the pair: a neighbour machine (its own namespace, its own link to the box, a route to the address of the sidecar) is refused by the kernel, and a program of the box itself (to the address of the sidecar from that address, from another address of the box and from 127.0.0.1) is cut off unanswered; none of them leaves a line in the record, the log says it in one line; a program inside the pair is served as before (before: each of them was answered with a refusal, and each try was written into the record)",
+      "ok": true,
+      "detail": {
+        "from_the_box_itself": {
+          "from the address of the sidecar": "[000] exit code 56",
+          "from 172.30.0.8": "[000] exit code 28",
+          "from 127.0.0.1": "[000] exit code 28"
+        },
+        "from_the_neighbour": "[000] exit code 7",
+        "record_lines_written_for_them": [],
+        "log_lines_that_say_it": 1,
+        "the_log_says": "SIDECAR=NOT_FROM_THE_PAIR 1 connection(s) so far came from this box itself (the last from 172.29.77.1) and were closed unanswered: this port serves only programs inside t",
+        "from_inside_the_pair": " [200]",
+        "the_neighbour_reaches_a_listener_of_the_box": true,
+        "neighbour_made": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sidecar_serving": true,
+        "firewalld": "does not run here: nothing asked of it"
+      }
+    },
+    {
+      "case": "T34 the subject is the other end of the very connection: a python program connects from an address and port on which a process that runs the permitted binary (curl) holds a listener; it is judged as python and refused (before: any socket of the namespace on that address and port matched, the listener lent the identity of curl, and python got what curl may do)",
+      "ok": true,
+      "detail": {
+        "the_program_got": "HTTP/1.1 403 Forbidden | Content-Type: text/plain | Content-Length: 31 | Connection: close | X-FB-Receipt: 36b",
+        "decisions_and_who_they_name": [
+          [
+            "DENY",
+            "/usr/bin/python3.12"
+          ]
+        ],
+        "stderr": "curl: (2) no URL specified\ncurl: try 'curl --help' or 'curl --manual' for more information"
+      }
+    },
+    {
+      "case": "T35 a socket that two processes hold: a python program connects, hands the socket on to a process that runs the permitted binary (curl) and keeps using it; each holder is judged, python is refused, and the receipt names both (before: the holder with the lowest process id, curl, was judged alone and python got what curl may do)",
+      "ok": true,
+      "detail": {
+        "the_program_got": "HTTP/1.1 403 Forbidden | Content-Type: text/plain | Content-Length: 86 | Connection: close | X-FB-Receipt: a5f",
+        "decision": "DENY",
+        "reason": "SOCKET_SHARED_WITH_A_PROCESS_THE_POLICY_REFUSES:/usr/bin/python3.12",
+        "holders": 2,
+        "the_receipt_names": [
+          "/usr/bin/curl",
+          "/usr/bin/python3.12"
+        ],
+        "stderr": "curl: (2) no URL specified\ncurl: try 'curl --help' or 'curl --manual' for more information"
+      }
+    },
+    {
+      "case": "T36 a LIMIT, said in RUN_ME_SIDECAR.md: a rule that names a binary is not a wall between programs of ONE user. A program starts the permitted binary (curl), lets that process hold the connection while the sidecar decides, and takes the connection back afterwards (a program may take the sockets of a process it started): the request is allowed and the receipt names curl alone. A wall between two programs needs two users and uid rules",
+      "ok": true,
+      "detail": {
+        "the_program_got": "TOOK HTTP/1.0 200 OK | Server: BaseHTTP/0.6 Python/3.12.3 |  ...   | {\"ok\":true,\"data\":\"public-data-123\"}",
+        "decision": "ALLOW",
+        "the_receipt_names": "/usr/bin/curl",
+        "holders_named": 1,
+        "stderr": "curl: (2) no URL specified\ncurl: try 'curl --help' or 'curl --manual' for more information"
+      }
+    },
+    {
+      "case": "T37 the pair is made new under a serving sidecar (netns-down and netns-up by hand): the sidecar, whose listener is tied to the old device, says so and stops with exit code 4 (to be started again and listen on the new device); a sidecar started after that serves. This case belongs to T33: it does not show a fault of the sidecar as it was before",
+      "ok": true,
+      "detail": {
+        "device_index_before_and_after": [
+          "4",
+          "22"
+        ],
+        "sidecar_exit_code": 4,
+        "said": "SIDECAR=PAIR_REPLACED the host end fbh-fbsctest of the pair is a new device (index 22) and this sidecar listens on the device with index 4: stopping w",
+        "a_sidecar_started_after_serves": " [200]"
+      }
+    },
+    {
+      "case": "T42 while the sidecar is down after PAIR_REPLACED (it stopped with exit code 4 and nothing has started it again): a program inside gets no answer through the proxy port, its direct tries at the host reach no host listener, and the fence rules of the new pair stand. Not a case that fails on the sidecar as it was: it proves the state in between",
+      "ok": true,
+      "detail": {
+        "no_sidecar_process": true,
+        "through_the_proxy_port": "[000]",
+        "direct_tries": "[000][000] done",
+        "host_listeners_got": {
+          "tcp4": 0,
+          "udp4": 0
+        },
+        "fence_rules_naming_the_host_end": 6
+      }
+    },
+    {
+      "case": "T38 a socket that more processes hold than the sidecar judges (here 41; it judges up to 32): refused for the count, and the others are counted, not read (to read a holder is to hash its executable; a program must not be able to make the sidecar do that thousands of times for one connection). Before: the holder with the lowest process id, curl, was judged alone and the request was allowed",
+      "ok": true,
+      "detail": {
+        "the_program_got": "HTTP/1.1 403 Forbidden | Content-Type: text/plain | Content-Length: 46 | Connection: close | X-FB-Receipt: 941",
+        "decision": "DENY",
+        "reason": "SOCKET_HELD_BY_41_PROCESSES",
+        "holders": 41,
+        "the_receipt_names": "/usr/bin/curl",
+        "others_read": 0,
+        "holders_read_says_the_receipt": 1,
+        "others_named_by_process_id_only": 32,
+        "stderr": "curl: (2) no URL specified\ncurl: try 'curl --help' or 'curl --manual' for more information"
+      }
+    },
+    {
+      "case": "T39 a root process among the holders of a connection that was forwarded: the offline check reports it (V7). A program started as root leaves the socket with a root helper, becomes a program of a plain user and sends the request; a policy that names no user allows both. Before, the root holder was not judged, not named and not reported; now the receipt names every holder and V7 looks at each of them",
+      "ok": true,
+      "detail": {
+        "the_program_got": "HTTP/1.0 200 OK | Server: BaseHTTP/0.6 P ...   | {\"ok\":true,\"data\":\"public-data-123\"}",
+        "decision": "ALLOW",
+        "subject_uid": 1000,
+        "other_holders_uid": [
+          0
+        ],
+        "check_exit_code": 1,
+        "check_fails": [
+          "V7_no_root_subject_forwarded"
+        ],
+        "check_said": "FAIL V7_no_root_subject_forwarded 1 forwarded connections had a uid-0 subject or a uid-0 process among the holders of their socket",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "T40 a program that talks IPv4 through an IPv6 socket (some runtimes open every socket that way) is found: its allowed request gets its answer and the receipt names the program. Before: the sidecar looked for the connection in the IPv4 table of the namespace only, did not find it, and refused every request of such a program (SUBJECT_UNRESOLVED)",
+      "ok": true,
+      "detail": {
+        "the_program_got": "FAMILY AF_INET6 | HTTP/1.0 200 OK | Server: BaseHTTP/0.6 Pyt ...   | {\"ok\":true,\"data\":\"public-data-123\"}",
+        "decision": "ALLOW",
+        "reason": "RULE",
+        "the_receipt_names": "/usr/bin/python3.12",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "T41 a holder of the connection socket that the sidecar cannot read: refused (HOLDER_UNREADABLE) and named in the receipt. A permitted program keeps its socket open in a child process too; the read of the child is made to fail (the sidecar runs with its own _identity wrapped: a PermissionError for the process named in a mark file). First the same program with no failure forced: allowed, both holders read. Before: the holder that could not be read was dropped and the request was allowed on the one that was left",
+      "ok": true,
+      "detail": {
+        "no_failure_forced": [
+          "ALLOW",
+          "holders read: 2"
+        ],
+        "the_program_got": "CHILD 20118 | HTTP/1.1 403 Forbidden | Content-Type: text/pl",
+        "decision": "DENY",
+        "reason": "HOLDER_UNREADABLE",
+        "the_child": "20118",
+        "holders_unreadable": [
+          {
+            "error": "PermissionError: [Errno 13] forced by test case T41: '/proc/20118'",
+            "pid": 20118
+          }
+        ],
+        "the_receipt_names": "/usr/bin/python3.12",
+        "check_exit_code": 0,
+        "check_said": "VERIFY=PASS receipts=4 decisions={'ALLOW': 1, 'DENY': 1} forwarded=1 refused=1 signatures=ed25519+ml",
+        "stderr": ""
+      }
+    }
+  ],
+  "passed": 44,
+  "failed": 0,
+  "not_run": 0,
+  "uid": 1000,
+  "netns_up": "NETNS_UP={\"app_if\": \"fba-fbsctest\", \"app_ip\": \"172.29.77.2\", \"default_route\": null, \"host_fence\": {\"applied\": true, \"chain\": \"FBFENCE-fbsctest\", \"held\": \"no-held-user\", \"held_chain\": \"FBHELD-fbsctest\", \"held_uids\": [], \"inside\": \"fenced\", \"inside_chain\": \"FBINSIDE-fbsctest\", \"ip6tables\": \"fenced\", \"ipv6_host_end\": \"off\", \"ok\": true, \"problems\": [], \"tcp_ports_open\": \"3128\", \"unreadable\": false}, \"host_if\": \"fbh-fbsctest\", \"host_ip\": \"172.29.77.1\", \"inside_fence\": \"fenced\", \"ipv6\": {\"app_end\": \"off\", \"host_end\": \"off\"}, \"kept\": false, \"netns\": \"fbsctest\", \"prefixlen\": 24, \"range\": \"172.29.77.0/24\", \"range_used_by_others\": [], \"ts\": \"2026-12-03T15:24:20.913871Z\"}"
+}

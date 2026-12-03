@@ -1,0 +1,51 @@
+==== 2026-12-03T02:46:49Z rc=0 seconds=10.5
+==== env: {"FB_ALLOW_CGROUPS": "/sys/fs/cgroup/user.slice/user-0.slice:/sys/fs/cgroup/system.slice/sshd.service", "FB_ALLOW_SELF": "1", "FB_CGROUP_ROOT": "/sys/fs/cgroup", "FB_COVER_NETNS_PIDS": "3847", "FB_GOVERNED_UIDS": "1002", "FB_KTS_PIN_ROOT": "/sys/fs/bpf/fb-full", "FB_LSM_HOOKS": "required"}
+==== stdout
+KERNEL_V9_ROOT_FOREIGN=none
+KERNEL_V9_NF_FOREIGN=0
+KERNEL_V9_LSM_PROGS=916:fb_lsm_socket_create 923:fb_lsm_socket_connect 930:fb_lsm_socket_sendmsg
+KERNEL_V9_LSM_LINKS=link_94:prog_916:fb_lsm_socket_create link_95:prog_923:fb_lsm_socket_connect link_96:prog_930:fb_lsm_socket_sendmsg
+KERNEL_V9_POLICY=loopback_protected=1 flood_max=10000 flood_window_ms=1000 bind_quota=512 frozen=fb_gate_scope fb_allow_cgroups fb_governed_uids fb_allow_uids fb_default_deny_non_loopback fb_flood_policy fb_bind_quota
+KERNEL_V9_NETNS_GUARD=on covered_namespace_cookie=1
+KERNEL_V9_PROGRAM_LOAD=PASS
+KERNEL_V9_PROGRAMS=28
+KERNEL_V9_DEFAULT_DENY=PASS
+KERNEL_V9_DENY_EVENT_RING=/sys/fs/bpf/fb-full/maps/fb_deny_events
+KERNEL_V9_LSM_TASK_HOOKS=3 gated_cgroup_id=6955
+KERNEL_V9_TASK_HOOK_SHAPE=lsm kernel_lsm_list=lockdown,capability,landlock,yama,selinux,bpf
+KERNEL_V9_SSH_SOCKET=covered by the allowlist (/system.slice/sshd.service)
+KERNEL_V9_SELF_DEFENCE_HOOKS=8 of 8 (bpf unlink rmdir rename umount sockopt unixconn unixsend)
+KERNEL_V9_SELF_DEFENCE_LINKS=link_107:prog_990:fb_guard_bpf link_110:prog_1015:fb_guard_unlink link_113:prog_1040:fb_guard_rmdir link_116:prog_1065:fb_guard_rename link_119:prog_1090:fb_guard_umount link_122:prog_1115:fb_guard_sockopt link_125:prog_1140:fb_guard_unixconn link_128:prog_1165:fb_guard_unixsend
+KERNEL_V9_TRY_RECORD_HOOKS=7 of 7 (bpf perm unlink rmdir rename umount name)
+KERNEL_V9_TRY_RECORD_LINKS=link_131:prog_1190:fb_try_bpf link_134:prog_1215:fb_try_perm link_137:prog_1240:fb_try_unlink link_140:prog_1265:fb_try_rmdir link_143:prog_1290:fb_try_rename link_146:prog_1315:fb_try_umount link_149:prog_1340:fb_try_name
+KERNEL_V9_SOCK_DESTRUCT=PASS link_152:prog_1365:fb_sk_destruct
+KERNEL_V9_HOST_MESSAGES=on nonlocal_bind_ipv4=0 nonlocal_bind_ipv6=0
+KERNEL_V9_GUARD_CFG={"flags": 3, "host_messages": true, "local_socket_prefixes_refused": ["/run/boss/", "/run/systemd/resolve/", "/run/dbus/system_bus_socket", "/run/chrony/", "/run/ssh-unix-local/"], "netns_guard": true} frozen=fb_gate_scope fb_allow_cgroups fb_governed_uids fb_allow_uids fb_default_deny_non_loopback fb_flood_policy fb_bind_quota fb_guard_cfg fb_netns_ok
+KERNEL_V9_PIN_MODE=700 (file system above it: 1700)
+KERNEL_V9_KERNEL_PACKET_LINES=/sys/fs/bpf/fb-full/maps/fb_kpkt
+KERNEL_V9_NF_REPLY_HOOK_IPV4=PASS family=ipv4 hook=LOCAL_OUT priority=200 link_id=103 prog_id=892 kernel_reports=pf:2,hooknum:3,priority:200
+KERNEL_V9_NF_REPLY_HOOK_IPV6=PASS family=ipv6 hook=LOCAL_OUT priority=200 link_id=104 prog_id=892 kernel_reports=pf:10,hooknum:3,priority:200
+KERNEL_V9_NETNS_COVERED=PASS cookie=4098 pid=3847 new_links=2
+KERNEL_V9_ATTACH_ROOT=/sys/fs/cgroup root_cgroup_id=1 multi=1
+KERNEL_V9_SCOPE=cgroup_id=6955 depth=1 path=/sys/fs/cgroup/fb-full
+KERNEL_V9_GOVERNED_UIDS=1002 n=1
+KERNEL_V9_ALLOW_UIDS=none n=0
+KERNEL_V9_ALLOW_CGROUPS=/sys/fs/cgroup/user.slice/user-0.slice:/sys/fs/cgroup/system.slice/sshd.service:/sys/fs/cgroup/fb-fg-run n=3
+KERNEL_V9_ALLOW_CGROUP_0=path=/sys/fs/cgroup/user.slice/user-0.slice id=6487 depth=2 procs=12 local=0
+KERNEL_V9_ALLOW_CGROUP_1=path=/sys/fs/cgroup/system.slice/sshd.service id=3367 depth=2 procs=1 local=0
+KERNEL_V9_ALLOW_CGROUP_2=path=/sys/fs/cgroup/fb-fg-run id=6916 depth=1 procs=10 local=0
+KERNEL_V9_ALLOW_SELF=added /sys/fs/cgroup/fb-fg-run
+KERNEL_V9_DEFAULT_DENY_CLASS=everything not governed and not allowlisted: no socket, no connect, no packet, a receipt each; =local entries reach loopback only
+KERNEL_V9_CGROUP_ATTACH_SOCK_CREATE=PASS
+KERNEL_V9_CGROUP_ATTACH_SOCK_RELEASE=PASS
+KERNEL_V9_CGROUP_ATTACH_CONNECT4=PASS
+KERNEL_V9_CGROUP_ATTACH_SENDMSG4=PASS
+KERNEL_V9_CGROUP_ATTACH_CONNECT6=PASS
+KERNEL_V9_CGROUP_ATTACH_SENDMSG6=PASS
+KERNEL_V9_CGROUP_ATTACH_EGRESS=PASS
+KERNEL_V9_RAW_TP_SCHED_PROCESS_EXIT=PASS
+KERNEL_V9_PIN_ROOT=/sys/fs/bpf/fb-full
+KERNEL_V9_PYTHON=/usr/bin/python3 version=3.9.25
+
+==== stderr
+

@@ -1,0 +1,2111 @@
+{
+ "test": "test_sidecar_last_71",
+ "sidecar": "/opt/finalboss/releases/fb-1.0.0-test.20261202.b71f-7252c7d76864-83969a66c6d1/work/sidecar/fb_sidecar.py",
+ "sidecar_sha256": "395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf",
+ "kernel": "6.8.0-139-generic",
+ "python": "3.12.3",
+ "markers": {
+  "refused": "FB-LAST-R-6440bf3fe4d8",
+  "cut": "FB-LAST-C-2f3466260f8f",
+  "controls": "FB-LAST-K-56785bf4e58e"
+ },
+ "cases": [
+  {
+   "case": "L1 exact_head with every byte value in a passed value, second_request and shown on texts made by hand, the handler's own error before a decision with stand-ins (unit level)",
+   "ok": true,
+   "detail": {
+    "byte_values_refused_in_a_passed_value": "32: 0x00-0x08 0x0a-0x1f 0x7f",
+    "byte_values_that_go_on": "224: 0x09 0x20-0x7e 0x80-0xff",
+    "second_request_texts_checked": 19,
+    "an_error_of_the_sidecar_before_a_decision (stand-ins)": "ONE DENY HANDLER_ERROR:RuntimeError, one line in the connection log that names it, a 403 that names it",
+    "not_as_expected": []
+   }
+  },
+  {
+   "case": "L2 controls: each rule lets its own plain request through and the listener reads it byte for byte",
+   "ok": true,
+   "detail": {
+    "controls": 4,
+    "arrived_as_expected": 4,
+    "not_as_expected": [],
+    "each": {
+     "a plain POST with its stated body (rule last_post)": "went through, read byte for byte",
+     "a plain GET (rule last_get)": "went through, read byte for byte",
+     "a POST with a line the rule passes on, X-Trace (rule last_pass)": "went through, read byte for byte",
+     "a plain GET on the rule without an exact path (rule last_open)": "went through, read byte for byte"
+    }
+   }
+  },
+  {
+   "case": "L3 what the sidecar cannot read as a request: ONE signed DENY each, with its reason, one line in the connection log that names it, nothing at the far end (fails before the last change set of 7.1: no line, or an end line with no decision)",
+   "ok": true,
+   "detail": {
+    "connections": 9,
+    "with_one_signed_DENY_as_expected": 9,
+    "not_as_expected": [],
+    "each": {
+     "the request line in origin form (no http://), as a program writes it to a web server": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:NOT_AN_ABSOLUTE_URI",
+      "bytes_read": 119,
+      "first_line": "POST /echo HTTP/1.1",
+      "ended": null
+     },
+     "one word on the first line": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:REQUEST_LINE",
+      "bytes_read": 82,
+      "first_line": "POST",
+      "ended": null
+     },
+     "a head of more than 65536 bytes with no end: the line, then 80000 bytes of other lines": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:HEAD_TOO_LONG",
+      "bytes_read": 65536,
+      "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+      "ended": null
+     },
+     "a port that is no number": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:PORT_NOT_A_NUMBER",
+      "bytes_read": 139,
+      "first_line": "POST http://post.test:80a/echo HTTP/1.1",
+      "ended": null
+     },
+     "a head that never ends: the line is sent, no empty line follows (the sidecar waits 15 s)": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+      "bytes_read": 92,
+      "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+      "ended": "no more came within 15 s"
+     },
+     "bare line feeds everywhere, in the head and in the chunks (the sidecar waits 15 s)": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+      "bytes_read": 121,
+      "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+      "ended": "no more came within 15 s"
+     },
+     "a tunnel request (CONNECT) whose port is no number": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:PORT_NOT_A_NUMBER",
+      "bytes_read": 51,
+      "first_line": "CONNECT post.test:80a HTTP/1.1",
+      "ended": null
+     },
+     "half a head, then the program closes": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+      "bytes_read": 64,
+      "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+      "ended": "the program closed"
+     },
+     "a program that only knocks: it connects, sends nothing and closes": {
+      "reason_in_the_record": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+      "bytes_read": 0,
+      "first_line": "",
+      "ended": "the program closed"
+     }
+    }
+   }
+  },
+  {
+   "case": "L4 a second request on one connection: the first goes on alone, the second leaves ONE signed DENY that names the first decision (fails before: no line of its own)",
+   "ok": true,
+   "detail": {
+    "connections": 10,
+    "as_expected": 10,
+    "not_as_expected": [],
+    "each": {
+     "row 1 of 2026-12-02: a whole POST with its stated body, and behind it IN THE SAME SEND a second POST": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": 140
+     },
+     "row 2 of 2026-12-02: the same, the second request in a second send": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": 140
+     },
+     "row 3 of 2026-12-02: a plain GET, and behind it in the same send a POST": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://get.test:8088/data"
+      },
+      "bytes_not_sent_on": 138
+     },
+     "the second request line cut in two: its first three bytes come with the first request, the rest in a second send": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": 140
+     },
+     "empty lines before the second request line, and two blanks between its words": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": 145
+     },
+     "a second request the policy permits when it comes alone: refused all the same": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": 110
+     },
+     "THREE requests in one send: ONE such DENY, for the second; the third is counted with the bytes not sent on": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": 220
+     },
+     "three requests, the third in a second send: ONE such DENY all the same": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": 220
+     },
+     "on the rule without an exact path: a GET, and behind it a second GET": {
+      "the_first_request": "ALLOW",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "GET",
+       "target": "http://open.test:8088/files/b"
+      },
+      "bytes_not_sent_on": 97
+     },
+     "behind a REFUSED first request (no rule permits it), in the same send": {
+      "the_first_request": "DENY",
+      "the_second": "DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+      "named_in_the_record_as": {
+       "kind": "SECOND_REQUEST",
+       "method": "POST",
+       "target": "http://post.test:8088/echo"
+      },
+      "bytes_not_sent_on": null
+     }
+    }
+   }
+  },
+  {
+   "case": "L5 a control byte in a header value the rule passes on: refused with a DENY, nothing at the far end; a tab and a byte above 0x7f go on (fails before: the value goes on as written)",
+   "ok": true,
+   "detail": {
+    "requests_with_a_control_byte_in_a_passed_value": 35,
+    "refused_with_a_DENY_and_nothing_at_the_far_end": 35,
+    "reasons_in_the_record": {
+     "DENY HTTP_HEAD:BARE_LINE_END": 3,
+     "DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE": 32
+    },
+    "reached_the_far_end": [],
+    "not_as_expected": [],
+    "each_that_is_not_as_expected_and_the_controls": {
+     "control: a tab inside the value": "went on as written",
+     "control: a byte above 0x7f inside the value": "went on as written"
+    }
+   }
+  },
+  {
+   "case": "L6 WHAT IS CUT, NOT REFUSED, AS DESIGNED: a line of another name is dropped, the bytes behind the head are not sent on and are counted, the decision is ALLOW (passes before and after)",
+   "ok": true,
+   "detail": {
+    "said_plainly": "CUT, NOT REFUSED, AS DESIGNED: to the sidecar these lines announce no body. The line is dropped, the permitted request goes on with the sidecar's own head and an empty body, the bytes behind the head are not sent on and the signed end line counts them. One decision, ALLOW; no DENY for those bytes",
+    "requests": 10,
+    "as_designed": 10,
+    "not_as_designed": [],
+    "each": {
+     "an underscore in the name, one send": {
+      "decision": "ALLOW",
+      "lines_dropped": 1,
+      "bytes_behind_the_head": 46,
+      "the_record_says_not_sent_on": 46
+     },
+     "an underscore in the name, two sends": {
+      "decision": "ALLOW",
+      "lines_dropped": 1,
+      "bytes_behind_the_head": 46,
+      "the_record_says_not_sent_on": 46
+     },
+     "X- in front of the name, one send": {
+      "decision": "ALLOW",
+      "lines_dropped": 1,
+      "bytes_behind_the_head": 46,
+      "the_record_says_not_sent_on": 46
+     },
+     "X- in front of the name, two sends": {
+      "decision": "ALLOW",
+      "lines_dropped": 1,
+      "bytes_behind_the_head": 46,
+      "the_record_says_not_sent_on": 46
+     }
+    }
+   }
+  },
+  {
+   "case": "L7 across the whole test the marker of the refused requests and the marker of the cut bytes are nowhere in what the listener read and nowhere in the record files",
+   "ok": true,
+   "detail": {
+    "connections_the_listener_took_in_the_whole_test": 25,
+    "bytes_it_read_in_the_whole_test": 3319,
+    "connections_with_the_marker_of_the_refused_requests": 0,
+    "connections_with_the_marker_of_the_cut_bytes": 0,
+    "record_files_with_the_marker_of_the_refused_requests": [],
+    "record_files_with_the_marker_of_the_cut_bytes": [],
+    "connections_with_the_marker_of_the_controls (they must arrive)": 11
+   }
+  },
+  {
+   "case": "L8 the record of this test passes the product's own check",
+   "ok": true,
+   "detail": {
+    "its_last_line": "VERIFY=PASS receipts=106 decisions={'ALLOW': 25, 'DENY': 55} forwarded=25 refused=45 signatures=ed25519+ml-dsa-87 -> /root/tu/t/o_r_last/run1/VERIFY.json",
+    "lines_that_say_FAIL": []
+   }
+  }
+ ],
+ "failed": [],
+ "not_run": [],
+ "every_connection": [
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L2",
+   "label": "a plain POST with its stated body (rule last_post)",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "GET /data HTTP/1.1\r\nHost: get.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L2",
+   "label": "a plain GET (rule last_get)",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: pass.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nX-Trace: FB-LAST-K-56785bf4e58e\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L2",
+   "label": "a POST with a line the rule passes on, X-Trace (rule last_pass)",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 57\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "GET /files/a HTTP/1.1\r\nHost: open.test:8088\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 115
+   },
+   "case": "L2",
+   "label": "a plain GET on the rule without an exact path (rule last_open)",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:NOT_AN_ABSOLUTE_URI"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:NOT_AN_ABSOLUTE_URI"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 195
+   },
+   "case": "L3",
+   "label": "the request line in origin form (no http://), as a program writes it to a web server",
+   "expected_reason": "REQUEST_UNREADABLE:NOT_AN_ABSOLUTE_URI",
+   "op_in_the_record": {
+    "bytes_read": 119,
+    "first_line": "POST /echo HTTP/1.1",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:REQUEST_LINE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:REQUEST_LINE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 208
+   },
+   "case": "L3",
+   "label": "one word on the first line",
+   "expected_reason": "REQUEST_UNREADABLE:REQUEST_LINE",
+   "op_in_the_record": {
+    "bytes_read": 82,
+    "first_line": "POST",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:HEAD_TOO_LONG"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:HEAD_TOO_LONG"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "other_lines_sent_bytes": 80000,
+    "answered_before_the_second_send": true,
+    "second_send": "sent",
+    "error_while_reading": "ConnectionResetError",
+    "len": 209
+   },
+   "case": "L3",
+   "label": "a head of more than 65536 bytes with no end: the line, then 80000 bytes of other lines",
+   "expected_reason": "REQUEST_UNREADABLE:HEAD_TOO_LONG",
+   "op_in_the_record": {
+    "bytes_read": 65536,
+    "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:PORT_NOT_A_NUMBER"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:PORT_NOT_A_NUMBER"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 213
+   },
+   "case": "L3",
+   "label": "a port that is no number",
+   "expected_reason": "REQUEST_UNREADABLE:PORT_NOT_A_NUMBER",
+   "op_in_the_record": {
+    "bytes_read": 139,
+    "first_line": "POST http://post.test:80a/echo HTTP/1.1",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 210
+   },
+   "case": "L3",
+   "label": "a head that never ends: the line is sent, no empty line follows (the sidecar waits 15 s)",
+   "expected_reason": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+   "op_in_the_record": {
+    "bytes_read": 92,
+    "ended": "no more came within 15 s",
+    "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 210
+   },
+   "case": "L3",
+   "label": "bare line feeds everywhere, in the head and in the chunks (the sidecar waits 15 s)",
+   "expected_reason": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+   "op_in_the_record": {
+    "bytes_read": 121,
+    "ended": "no more came within 15 s",
+    "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:PORT_NOT_A_NUMBER"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:PORT_NOT_A_NUMBER"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 213
+   },
+   "case": "L3",
+   "label": "a tunnel request (CONNECT) whose port is no number",
+   "expected_reason": "REQUEST_UNREADABLE:PORT_NOT_A_NUMBER",
+   "op_in_the_record": {
+    "bytes_read": 51,
+    "first_line": "CONNECT post.test:80a HTTP/1.1",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "nothing",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed_by_the_program_without_reading": true,
+    "len": 0
+   },
+   "case": "L3",
+   "label": "half a head, then the program closes",
+   "expected_reason": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+   "op_in_the_record": {
+    "bytes_read": 64,
+    "ended": "the program closed",
+    "first_line": "POST http://post.test:8088/echo HTTP/1.1",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "nothing",
+   "new_lines_in_the_record": [
+    "DECISION DENY REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "REQUEST_UNREADABLE:HEAD_NOT_ENDED"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed_by_the_program_without_reading": true,
+    "len": 0
+   },
+   "case": "L3",
+   "label": "a program that only knocks: it connects, sends nothing and closes",
+   "expected_reason": "REQUEST_UNREADABLE:HEAD_NOT_ENDED",
+   "op_in_the_record": {
+    "bytes_read": 0,
+    "ended": "the program closed",
+    "first_line": "",
+    "kind": "UNREADABLE"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "row 1 of 2026-12-02: a whole POST with its stated body, and behind it IN THE SAME SEND a second POST",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 140,
+    "second_request_refused": "aa2bd25bcf3781bb48acdea36deb18683dbc92ab265a2bac8e2f31bed94d1adc"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "row 2 of 2026-12-02: the same, the second request in a second send",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 140,
+    "second_request_refused": "067eae6c5776b6d3cfb02a89a47b8102c58ba3a156e8765053f04cb1a6a85bfd"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "GET /data HTTP/1.1\r\nHost: get.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "row 3 of 2026-12-02: a plain GET, and behind it in the same send a POST",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://get.test:8088/data"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 138,
+    "second_request_refused": "f41de80e58aa729b96e5610f4614b206c7925d9f000583856f0d6feaf9a239e9"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "the second request line cut in two: its first three bytes come with the first request, the rest in a second send",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 140,
+    "second_request_refused": "00a64333a8f7712354fea983fa9af4f290da8e229e156f8651afed3db088388a"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "empty lines before the second request line, and two blanks between its words",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 145,
+    "second_request_refused": "f084d48f69d18759da9ae942ac66e694592745602c576907613aa9b68ad0e166"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "a second request the policy permits when it comes alone: refused all the same",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 110,
+    "second_request_refused": "2b7327ebcba471b64f60e453c376abe4af75c0ce2115ced84ee8d33768bffc6d"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "THREE requests in one send: ONE such DENY, for the second; the third is counted with the bytes not sent on",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 220,
+    "second_request_refused": "39bc5e4f765df25957e18eda0d861dedd153c7f99db9ff6abc510833b662b62f"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 24\r\nConnection: close\r\n\r\nm=FB-LAST-K-56785bf4e58e"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L4",
+   "label": "three requests, the third in a second send: ONE such DENY all the same",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 220,
+    "second_request_refused": "024ec33d0a370f74341dc792073a51f438985791d89182fa9f314c79f5badd36"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 57\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "GET /files/a HTTP/1.1\r\nHost: open.test:8088\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 115
+   },
+   "case": "L4",
+   "label": "on the rule without an exact path: a GET, and behind it a second GET",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "GET",
+    "target": "http://open.test:8088/files/b"
+   },
+   "end_line": {
+    "outcome": "CLOSED",
+    "closed_by": "upstream",
+    "not_sent_on_after_the_request": 97,
+    "second_request_refused": "dec2b215f13b8bd2c971ab7c656b0e7327f38011b1bea9a844c28d9534da78eb"
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY DEFAULT_DENY",
+    "DECISION DENY SECOND_REQUEST_ON_ONE_CONNECTION"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "DEFAULT_DENY"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 202
+   },
+   "case": "L4",
+   "label": "behind a REFUSED first request (no rule permits it), in the same send",
+   "second_request_in_the_record": {
+    "kind": "SECOND_REQUEST",
+    "method": "POST",
+    "target": "http://post.test:8088/echo"
+   },
+   "end_line": {
+    "outcome": null,
+    "closed_by": null,
+    "not_sent_on_after_the_request": null,
+    "second_request_refused": null
+   },
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:BARE_LINE_END"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:BARE_LINE_END"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 213
+   },
+   "case": "L5",
+   "label": "0x00 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x00tail'",
+   "expected_reason": "HTTP_HEAD:BARE_LINE_END",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x01 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x01tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x02 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x02tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x03 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x03tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x04 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x04tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x05 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x05tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x06 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x06tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x07 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x07tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x08 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x08tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:BARE_LINE_END"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:BARE_LINE_END"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 213
+   },
+   "case": "L5",
+   "label": "0x0a inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\ntail'",
+   "expected_reason": "HTTP_HEAD:BARE_LINE_END",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x0b inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x0btail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x0c inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x0ctail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:BARE_LINE_END"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:BARE_LINE_END"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 213
+   },
+   "case": "L5",
+   "label": "0x0d inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\rtail'",
+   "expected_reason": "HTTP_HEAD:BARE_LINE_END",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x0e inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x0etail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x0f inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x0ftail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x10 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x10tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x11 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x11tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x12 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x12tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x13 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x13tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x14 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x14tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x15 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x15tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x16 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x16tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x17 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x17tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x18 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x18tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x19 inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x19tail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x1a inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x1atail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x1b inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x1btail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x1c inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x1ctail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x1d inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x1dtail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x1e inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x1etail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x1f inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x1ftail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "0x7f inside the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x7ftail'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "a form feed at the start of the value",
+   "line": "'X-Trace:\\x0cFB-LAST-R-6440bf3fe4d8'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "a form feed at the end of the value",
+   "line": "'X-Trace: FB-LAST-R-6440bf3fe4d8\\x0c'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n",
+   "new_lines_in_the_record": [
+    "DECISION DENY HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "not forwarded",
+     "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE"
+    ]
+   ],
+   "connections_at_the_far_end": 0,
+   "the_far_end_read": [],
+   "client": {
+    "closed": true,
+    "len": 225
+   },
+   "case": "L5",
+   "label": "the line of 2026-12-02: the words Transfer-Encoding: chunked behind a form feed inside the passed value, and a body in chunks behind the head",
+   "line": "'X-Trace: a\\x0cTransfer-Encoding: chunked'",
+   "expected_reason": "HTTP_HEAD:PASSED_VALUE_CONTROL_BYTE",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: pass.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nX-Trace: a\tb-FB-LAST-K-56785bf4e58e\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L5",
+   "label": "control: a tab inside the value",
+   "line": "'X-Trace: a\\tb-FB-LAST-K-56785bf4e58e'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: pass.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nX-Trace: caf\u00e9-FB-LAST-K-56785bf4e58e\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L5",
+   "label": "control: a byte above 0x7f inside the value",
+   "line": "'X-Trace: caf\\xe9-FB-LAST-K-56785bf4e58e'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "an underscore in the name, one send",
+   "line": "'Transfer_Encoding: chunked'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "an underscore in the name, two sends",
+   "line": "'Transfer_Encoding: chunked'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "X- in front of the name, one send",
+   "line": "'X-Transfer-Encoding: chunked'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "X- in front of the name, two sends",
+   "line": "'X-Transfer-Encoding: chunked'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "a control byte (0x01) before the colon, one send",
+   "line": "'Transfer-Encoding\\x01: chunked'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "a control byte (0x01) before the colon, two sends",
+   "line": "'Transfer-Encoding\\x01: chunked'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "no such line at all, bytes behind a head that states no length, one send",
+   "line": "'X-A: b'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "no such line at all, bytes behind a head that states no length, two sends",
+   "line": "'X-A: b'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "a form feed in the value of a line the rule does not pass on, one send",
+   "line": "'X-Other: a\\x0cb'",
+   "as_expected": true
+  },
+  {
+   "the_program_got": "HTTP/1.1 200 OK\r\nContent-Length: 58\r\nConnection: c",
+   "new_lines_in_the_record": [
+    "DECISION ALLOW RULE",
+    "TERMINAL CLOSED (upstream)"
+   ],
+   "new_lines_in_the_connection_log": [
+    [
+     "forwarded",
+     null
+    ]
+   ],
+   "connections_at_the_far_end": 1,
+   "the_far_end_read": [
+    "POST /echo HTTP/1.1\r\nHost: post.test:8088\r\nAccept: */*\r\nUser-Agent: finalboss-sidecar\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+   ],
+   "client": {
+    "second_send": "sent",
+    "closed": true,
+    "len": 116
+   },
+   "case": "L6",
+   "label": "a form feed in the value of a line the rule does not pass on, two sends",
+   "line": "'X-Other: a\\x0cb'",
+   "as_expected": true
+  }
+ ]
+}

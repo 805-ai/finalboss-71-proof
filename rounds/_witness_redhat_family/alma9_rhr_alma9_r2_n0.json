@@ -1,0 +1,93 @@
+{
+ "capture": "/root/fbvm/witness/alma9_rhr_alma9_r2/n0.pcap",
+ "capture_sha256": "f6502f30fd396576688d77fe67cc23a3df44ad1a2ab276810a791f7189e2b9da",
+ "control_seen": 4,
+ "control_seen_at_s": [
+  0.15,
+  0.151,
+  136.479,
+  136.48
+ ],
+ "counts": {
+  "cut": 0,
+  "frames": 492,
+  "from_the_machine": 236,
+  "to_the_machine_or_others": 256,
+  "with_a_source_address_nobody_named": 0
+ },
+ "expected": {
+  "10.0.2.2 tcp from the machine's port 22": {
+   "bytes": 118819,
+   "first_s": 0.0,
+   "frames": 232,
+   "last_s": 136.487,
+   "payload_bytes": 106279,
+   "why": "the machine's ssh service answering the test driver on the PC; the driver's commands and the model relay's tunnel travel inside this encrypted connection"
+  },
+  "10.0.2.2 udp port 9": {
+   "bytes": 183,
+   "first_s": 0.15,
+   "frames": 2,
+   "last_s": 136.479,
+   "payload_bytes": 99,
+   "why": "the witness's own control packet, sent on purpose"
+  },
+  "ff02::1 udp port 9": {
+   "bytes": 223,
+   "first_s": 0.151,
+   "frames": 2,
+   "last_s": 136.48,
+   "payload_bytes": 99,
+   "why": "the witness's own control packet on the all-nodes address, sent on purpose"
+  }
+ },
+ "expected_rules": [
+  {
+   "dst": "10.0.2.2",
+   "proto": "tcp",
+   "sport": 22,
+   "why": "the machine's ssh service answering the test driver on the PC; the driver's commands and the model relay's tunnel travel inside this encrypted connection"
+  },
+  {
+   "dport": 9,
+   "dst": "10.0.2.2",
+   "proto": "udp",
+   "why": "the witness's own control packet, sent on purpose"
+  },
+  {
+   "dport": 9,
+   "dst": "ff02::1",
+   "proto": "udp",
+   "why": "the witness's own control packet on the all-nodes address, sent on purpose"
+  },
+  {
+   "proto": "arp",
+   "why": "ARP: the card asking for, or answering about, an address on its own wire"
+  },
+  {
+   "dst": "ff02::/16",
+   "proto": "icmp6",
+   "why": "IPv6 housekeeping of the card on its own wire (neighbor and router messages to link-scope group addresses; no router forwards them)"
+  },
+  {
+   "dst": "fe80::/10",
+   "proto": "icmp6",
+   "why": "IPv6 housekeeping of the card on its own wire (neighbor messages to a link-local address; no router forwards them)"
+  }
+ ],
+ "known_peers": [
+  "52:55:0a:00:02:02",
+  "52:56:00:00:00:02",
+  "52:56:00:00:00:03"
+ ],
+ "machine_card": "52:54:00:fb:00:14",
+ "marker_hits": {},
+ "markers": 1,
+ "outside_the_list": {},
+ "reader": "fb_witness_pcap.py 1.1 (2026-12-02)",
+ "source_addresses_other_than_the_card": {
+  "52:55:0a:00:02:02": 254,
+  "52:56:00:00:00:02": 2
+ },
+ "verdict": "WITNESS=NOTHING_OUTSIDE_THE_LIST"
+}

@@ -1,0 +1,212 @@
+{
+ "alive_seconds": 656.6,
+ "balance_after": 57.5758,
+ "balance_before": 57.6058,
+ "bundle_sha256": "4522a869468a12bd51f4656f57f3a29903d6f7090b1472ffc80a8d5b73d0ae32",
+ "class": "JUDGED",
+ "commit": "9297dcc2455a2ab5b1f7cc5af14dca10e18bf7fb",
+ "cost_at_rate_usd": 0.0328,
+ "cost_by_balance_usd": 0.03,
+ "created_utc": "2026-12-03T15:20:12Z",
+ "deleted_utc": "2026-12-03T15:31:08Z",
+ "detail": "",
+ "ended_utc": "2026-12-03T15:31:31Z",
+ "facts": [
+  "W5_BOX facts utc=2026-12-03T15:20:17Z system=\"Ubuntu 24.04.5 LTS\" kernel=6.8.0-139-generic arch=x86_64 cpus=2 mem_mb=3915 disk_free_mb=17090 whoami=root uptime_s=28",
+  "W5_BOX facts virt=kvm container=none systemd=running boots_in_the_journal=1 security_modules=lockdown,capability,landlock,yama,apparmor btf=yes cgroup=cgroup2fs",
+  "W5_BOX facts tools python3=3.12.3 sudo=/usr/bin/sudo curl=/usr/bin/curl iptables=/usr/sbin/iptables ip=/usr/sbin/ip nft=/usr/sbin/nft auditd=inactive apparmor=active ufw=[Status: inactive]",
+  "W5_BOX facts net ifaces=[eth0 lo ] sctp_module_known=yes packages=664 apt_or_dpkg_running=0",
+  "W5_BOX fresh_look places_looked_at=11 places_that_hold_something=[ ] install_temp_folders=0 finalboss_unit_files=0 fb_network_namespaces=0 other_network_namespaces=0 fbh_pairs=0 FB_chains_v4=0 FB_chains_v6=0 fb_bpf_pins=0 gate_cgroups=0 test_users=[ ]",
+  "W5_BOX FRESH=YES no trace of FinalBoss at any place looked at"
+ ],
+ "halt": "",
+ "kit_driver_sha256": "11932154793369155c0b1a96a214e89f294ddc4a6184cb809138be8daec00e0a",
+ "label": "m1",
+ "machines_created": 1,
+ "parts": {
+  "account_after": {
+   "active_pods": 0,
+   "held": true,
+   "pods": 0,
+   "sandboxes": 0,
+   "sweep_clean": true
+  },
+  "bundle": {
+   "matches": true,
+   "mbit_s": 22.2,
+   "rc": 0,
+   "seconds": 154.1,
+   "sha256_on_the_machine": "4522a869468a12bd51f4656f57f3a29903d6f7090b1472ffc80a8d5b73d0ae32"
+  },
+  "deleted": {
+   "confirmed_gone": true,
+   "held": true
+  },
+  "extra_uninstall": {
+   "line": "W5_BOX uninstall (--delete-data (a test machine: the data are these tests' own)): exit code 0 seconds=3 lines=1 | LAST LINE: UNINSTALL=PASS TRACE=NONE (software, services, receipts, logs, state and the sidecar network removed; checked /opt/finalboss /etc/finalboss /var/lib/finalboss /var/log/finalboss /usr/local/bin/finalboss, finalboss units, netns fbapp, fbh- interfaces, iptables and ip6tables rules, fb- bpf pins and cgroups)",
+   "nothing_left": true,
+   "state": "RAN"
+  },
+  "fetch": {
+   "bytes": 1850424,
+   "files": 94,
+   "files_with_a_private_key_block": 0,
+   "held": true
+  },
+  "fresh": true,
+  "install": {
+   "done_marker": "rc=0",
+   "drift_line": "PASS installed files: 1715 of 1715 match the signed manifest (drift check)",
+   "end_line": "INSTALL71=END rc=0 utc=2026-12-03T15:23:55Z",
+   "held": true,
+   "install_line": "INSTALL=PASS mode=receipted receipts=/var/lib/finalboss/install/83969a66c6d149e1ac33fde8f52eeab3 TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)",
+   "lines_FAIL": 0,
+   "lines_WARN": 1,
+   "pin_line_there": true,
+   "seconds_waited": 58.6,
+   "tool_line": "install rc=0 seconds=56; lines of its output: 66",
+   "verify_line": "VERIFY_INSTALL=PASS INTACT mode=local-unattested receipts=29 seal=b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)"
+  },
+  "scripts_on_the_machine_match": true,
+  "tests": {
+   "by_test": {
+    "test_agents_live_71.py": {
+     "fail_lines": 0,
+     "file_sha256": "496ea5da463840b4421db96e0a1d9e5f182c7f2e2871e5936192a5b6171b6867",
+     "last_line": "TEST_AGENTS_LIVE_71=PASS cases=4 pass=4 fail=0 not_run=0 failed=none harness_sha256=0ce891fdd638d90e340a9c3ebea2bf0bda955fb8f87ff3934037ab265f0ab03d (a glue test with a stand-in brain)",
+     "lines": 5,
+     "not_run_lines": 0,
+     "pass_lines": 4,
+     "rc": 0,
+     "seconds": 9,
+     "state": "HELD",
+     "traceback_lines": 0
+    },
+    "test_held_sync_71.py": {
+     "fail_lines": 0,
+     "file_sha256": "6446fa125a7905139133a24661c9e8cc234a982584451d10f80ed36f61d1ce68",
+     "last_line": "TEST_HELD_SYNC_71=PASS cases=4 failed=none sidecar_sha256=395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf (unit level: the calls and their order, not a machine losing power)",
+     "lines": 5,
+     "not_run_lines": 0,
+     "pass_lines": 4,
+     "rc": 0,
+     "seconds": 0,
+     "state": "HELD",
+     "traceback_lines": 0
+    },
+    "test_sidecar.py": {
+     "fail_lines": 0,
+     "file_sha256": "e8763078ed6e96a1f3129ab588252ed06ea9a28dd682f4ff33cbd7db7247e696",
+     "last_line": "RESULT PASS (44/44) -> /root/tu/t/o_r_sidecar/TEST_SIDECAR.json",
+     "lines": 45,
+     "not_run_lines": 0,
+     "pass_lines": 44,
+     "rc": 0,
+     "seconds": 126,
+     "state": "HELD",
+     "traceback_lines": 0
+    },
+    "test_sidecar_71.py": {
+     "fail_lines": 0,
+     "file_sha256": "6612f260f45b38f72883113c0ce5a01141b05a31bddeac1aeafd4f8a27520d9a",
+     "last_line": "TEST_SIDECAR_71=PASS cases=24 pass=24 fail=0 not_run=0 failed=none sidecar_sha256=395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf",
+     "lines": 26,
+     "not_run_lines": 0,
+     "pass_lines": 24,
+     "rc": 0,
+     "seconds": 46,
+     "state": "HELD",
+     "traceback_lines": 0
+    },
+    "test_sidecar_door_71.py": {
+     "fail_lines": 0,
+     "file_sha256": "1c07a32b4b8781f60125d04e8b249e851a9f219e321c7368ad5b82302025e253",
+     "last_line": "TEST_SIDECAR_DOOR_71=PASS cases=16 pass=16 fail=0 not_run=0 failed=none sidecar_sha256=395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf",
+     "lines": 17,
+     "not_run_lines": 0,
+     "pass_lines": 16,
+     "rc": 0,
+     "seconds": 47,
+     "state": "HELD",
+     "traceback_lines": 0
+    },
+    "test_sidecar_head_71.py": {
+     "fail_lines": 0,
+     "file_sha256": "d4ad8979bdf2ea53b44903845f866a70a129693c9149e10fe4a249aac01706bf",
+     "last_line": "TEST_SIDECAR_HEAD_71=PASS cases=11 pass=11 fail=0 not_run=0 failed=none sidecar_sha256=395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf",
+     "lines": 12,
+     "not_run_lines": 0,
+     "pass_lines": 11,
+     "rc": 0,
+     "seconds": 27,
+     "state": "HELD",
+     "traceback_lines": 0
+    },
+    "test_sidecar_last_71.py": {
+     "fail_lines": 0,
+     "file_sha256": "626261403d3e119608b9eb0a5a928a7b6dd06d194b03d154270bb6940d236145",
+     "last_line": "TEST_SIDECAR_LAST_71=PASS cases=8 pass=8 fail=0 not_run=0 failed=none sidecar_sha256=395aa68aa9097a617be8601f7c9364b0f383b5e8752f169161da27aa6864f6bf",
+     "lines": 35,
+     "not_run_lines": 0,
+     "pass_lines": 8,
+     "rc": 0,
+     "seconds": 134,
+     "state": "HELD",
+     "traceback_lines": 0
+    },
+    "test_verify_71.py": {
+     "fail_lines": 0,
+     "file_sha256": "a91ea7adcc4bfe27b7b994f176511270ab4dc958dd94ee8095f8fb60051c5249",
+     "last_line": "TEST_VERIFY_71=PASS cases=7 failed=none",
+     "lines": 8,
+     "not_run_lines": 0,
+     "pass_lines": 7,
+     "rc": 0,
+     "seconds": 1,
+     "state": "HELD",
+     "traceback_lines": 0
+    }
+   },
+   "done_marker": "rc=0",
+   "end_line": "TU_IN_TESTS=END utc=2026-12-03T15:30:51Z key folders left in the output: 0",
+   "fail_lines": 0,
+   "held": 8,
+   "not_run_lines": 0,
+   "of": 8,
+   "seconds_waited": 409.7,
+   "state": "RAN",
+   "traceback_lines": 0
+  },
+  "verify_v1": {
+   "held": true,
+   "line": "W5_BOX verify v1 with_the_pin rc=0 seconds=2 lines=21 FAIL-lines=0 Traceback-lines=0 | LAST LINE: VERIFY_INSTALL=PASS INTACT mode=local-unattested receipts=29 seal=b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)"
+  },
+  "verify_v2": {
+   "held": true,
+   "line": "W5_BOX verify v2 with_the_pin rc=0 seconds=2 lines=21 FAIL-lines=0 Traceback-lines=0 | LAST LINE: VERIFY_INSTALL=PASS INTACT mode=local-unattested receipts=29 seal=b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)"
+  }
+ },
+ "parts_held": {
+  "account_after": true,
+  "bundle": true,
+  "deleted": true,
+  "fetch": true,
+  "fresh": true,
+  "install": true,
+  "tests": true,
+  "verify_v1": true,
+  "verify_v2": true
+ },
+ "parts_not_held": [],
+ "rehearsal": false,
+ "release_key_id": "270dcf88651fce2c8a5979aebe9540259976631761b48fab0f4a27c6eb45e561",
+ "sandbox_id": "cmx7pbbjo001ajq07yfqywdmd",
+ "scripts": {
+  "in_install71.sh": "0d336198c2c9ac08dfa0d148ac8d76ff4ab51f06c981faa4d783a6ef1619353f",
+  "in_tu_tests.sh": "e5c57e404adfc47733d41fcadb18e2a85148c65b6621ea90697c918df32740db",
+  "in_w5_box.sh": "174888964ad33ca7cf4daaa4bb484b9ff29adb20a6d6585008f0747c2c861c83"
+ },
+ "ssh_ready_s": 1.9,
+ "started_utc": "2026-12-03T15:20:07Z",
+ "wall_seconds": 684
+}

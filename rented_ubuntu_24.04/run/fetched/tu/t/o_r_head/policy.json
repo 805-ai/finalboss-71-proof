@@ -1,0 +1,176 @@
+{
+ "default": "deny",
+ "rules": [
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "hosts": [
+    "first.test"
+   ],
+   "path_exact": [
+    "/data"
+   ]
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "hosts": [
+    "second.test"
+   ],
+   "path_exact": [
+    "/data"
+   ],
+   "allow_private": true
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "name": "head_get",
+   "hosts": [
+    "plain.test"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_exact": [
+    "/data"
+   ],
+   "allow_private": true
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "name": "head_echo",
+   "hosts": [
+    "plain.test"
+   ],
+   "methods": [
+    "POST"
+   ],
+   "path_exact": [
+    "/echo"
+   ],
+   "allow_private": true
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "name": "head_body",
+   "hosts": [
+    "body.test"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_exact": [
+    "/data"
+   ],
+   "allow_private": true,
+   "body": true
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "name": "head_pass",
+   "hosts": [
+    "pass.test"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_exact": [
+    "/data"
+   ],
+   "allow_private": true,
+   "pass_headers": [
+    "Authorization",
+    "X-Trace",
+    "Host",
+    "Connection"
+   ]
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "name": "head_any_method",
+   "hosts": [
+    "anym.test"
+   ],
+   "path_exact": [
+    "/data"
+   ],
+   "allow_private": true
+  },
+  {
+   "kinds": [
+    "HTTP"
+   ],
+   "ports": [
+    8086
+   ],
+   "uids": [
+    1000
+   ],
+   "name": "head_open",
+   "hosts": [
+    "open.test"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_prefixes": [
+    "/files/"
+   ],
+   "allow_private": true
+  }
+ ]
+}

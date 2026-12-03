@@ -1,0 +1,66 @@
+sudo: unable to resolve host ubuntu: Name or service not known
+/root/fb-install.97BbPb/b.tar: OK
+FinalBoss release fb-1.0.0-test.20261202.b71f-7252c7d76864
+TEST BUILD: this bundle is signed with a TEST key (TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only)). It is a test build, not a release. TEST_KEY=YES
+release key id in this bundle: 270dcf88651fce2c8a5979aebe9540259976631761b48fab0f4a27c6eb45e561 (it must equal the --trust value on your order sheet)
+release signature checked by the box's own openssl: VALID (OpenSSL 3.0.13, Ed25519 half)
+FinalBoss install: release fb-1.0.0-test.20261202.b71f-7252c7d76864, engines boss-gate,beast,cdt, release key 270dcf88651fce2c8a5979aebe9540259976631761b48fab0f4a27c6eb45e561 TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)
+1/3 bundle checked before anything unpacks: release key pinned (--trust), Ed25519 half VALID, 15 top-level files and 1715 payload files match the signed list (2.6 s); the ML-DSA-87 half is checked next
+2/3 preflight ...
+PREFLIGHT (plain words; FAIL stops the install, WARN limits what it can do)
+  PASS root           running as root
+  PASS os             Ubuntu 24.04.5 LTS (kernel 6.8.0-139-generic, x86_64)
+  PASS glibc          glibc 2.39
+  PASS python-boss-gate boss-gate runs on the box python /usr/bin/python3.12
+  PASS python-beast   beast runs on the box python /usr/bin/python3.12
+  PASS python-cdt     cdt runs on the box python /usr/bin/python3.12
+  PASS disk           16636 MB free under /opt, about 1497 MB needed
+  PASS memory         3487 MB available
+  PASS systemd        systemd runs: services start by themselves and at boot
+  PASS unshare        unshare present: the install body runs in a network namespace with no way out
+  PASS ld.so.preload  no /etc/ld.so.preload
+  PASS kernel         kernel 6.8.0-139-generic: the kernel gate can load
+  PASS btf            kernel BTF present
+  WARN bpf-lsm        NO_BPF_LSM: bpf is not in the LSM list (lockdown,capability,landlock,yama,apparmor). The gate then tries to attach its three task hooks through the kernel function hook (no reboot); sudo finalboss preflight and sudo finalboss status say whether they attached. without the three task hooks four rules are lost: 1. a raw packet socket (AF_PACKET) opened inside the gated group, 2. a socket connected outside the group and handed in, 3. the family list (AF_VSOCK to the host and the other families that are not internet), 4. the flood kill. Adding bpf to the list needs a reboot and may be locked on confidential or Secure Boot images
+       fix: echo 'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT lsm=lockdown,capability,landlock,yama,apparmor,bpf"' > /etc/default/grub.d/99-finalboss-bpf-lsm.cfg && update-grub && reboot
+  PASS cgroup-v2      cgroup v2 present
+  PASS iptables       iptables present (the sidecar host fence)
+  PASS nsenter        nsenter present (the installer's own check of the sidecar)
+  PASS setpriv        setpriv present (dropping to the program user with no way back)
+  PASS fence-rules    this box can hold the sidecar's fence rules (refuse at once, a list of ports, a rule by the sending user); tried in a network namespace of its own: the box's own rules were not touched (kernel modules these rules need were loaded by the kernel where they were not loaded yet)
+  PASS port-8794      port 8794 free
+  PASS port-8795      port 8795 free
+  PASS attestation    no attestation hardware: receipted mode
+3/3 installing inside a network namespace with no way out (every step gets a signed receipt on this box before it runs) ...
+  release signature: both halves VALID (Ed25519 and ML-DSA-87) under the pinned key 270dcf88651fce2c8a5979aebe9540259976631761b48fab0f4a27c6eb45e561
+  network inside the install: interfaces ['lo'], routes 0, connect to 1.1.1.1:443 -> ENETUNREACH
+  ATTESTED=NO reason=no attestation hardware (this install is receipted, not hardware attested)
+  unpacked core,pyengines,gate,beast,cdt: 1715 files, each hashed while written and again after (not active yet)
+  NOTE  gate doctor: 0 missing
+  NOTE  gate kernel preflight (the gate's own preflight_v3.sh): PREFLIGHT=PASS
+  PASS  beast seal: OFFICIAL_SEAL=INTACT 250 files match OFFICIAL_FILES.sha256; BUILD_MANIFEST.json sha256 96e77bba3dca3a3e7b3404bd38c05ad8c8909d14c304b0cd86a5bbdca50965da
+  PASS  cdt verify (every shipped gate, inside the no-network namespace): RESULT=PASS every gate (7 ASSEMBLY_GATE_PASS lines: verify:core native-core-selftest typecheck test:governance test:verifier test:assembly build )
+  PASS  sidecar up and witnessing (default deny): at 10.77.0.1:3128: HTTP/1.1 403 Forbidden; receipts 1 -> 2; VERIFY=PASS receipts=2 decisions={'DENY': 1} forwarded=0 refused=1 signatures=ed25519+ml-dsa-87
+  PASS  cdt engine ready: FINALBOSS_CDT_ENGINE_READY=http://127.0.0.1:8794
+  PASS install receipts, the sidecar receipt verifier work/sidecar/fb_sidecar_verify.py, both signatures required: VERIFY=PASS receipts=29 decisions={'ALLOW': 14} forwarded=0 refused=0 signatures=ed25519+ml-dsa-87
+  PASS install receipts: 29 records; Ed25519 and ML-DSA-87 halves, hashes, chain, key names, one outcome per step, checks before side effects
+  PASS seal: status INSTALLED, counts every receipt before it, names the tip; seal b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad
+  PASS release signature, both halves, under release key 270dcf88651fce2c8a5979aebe9540259976631761b48fab0f4a27c6eb45e561; checked against the key id this install was pinned to (--trust)
+  PASS manifest matches the signed list
+  PASS installed files: 1715 of 1715 match the signed manifest (drift check)
+  PASS official engine lock: 1619 of 1619 lines of OFFICIAL_ENGINES.sha256 for the installed engines match (the list holds 1625 lines; the other 6 are not under an installed engine's folders and are not counted here: the manifest line above checks every installed file)
+  NOTE mode: local-unattested
+  PASS service finalboss-netns.service: enabled, active
+  PASS service finalboss-sidecar.service: enabled, active
+  PASS service finalboss-cdt-signer.service: enabled, active
+  PASS service finalboss-cdt.service: enabled, active
+  PASS the FinalBoss folders are root's alone (owner root, mode 0700): a plain user cannot enter /opt/finalboss, /etc/finalboss, /var/lib/finalboss, /var/log/finalboss
+  PASS every one of the 16171 folders, files and links under them is owned by root
+  PASS no world-writable file or folder under them
+  PASS the front door on the PATH (/usr/local/bin/finalboss) is the installer's own small file, byte for byte, owned by root, writable by root only
+  NOTE kernel gate not loaded now (it is loaded for a run, not by a service)
+  PASS no install private key on the box (made in memory, destroyed at the seal)
+  VERIFY_INSTALL=PASS INTACT mode=local-unattested receipts=29 seal=b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)
+INSTALL=PASS mode=receipted receipts=/var/lib/finalboss/install/83969a66c6d149e1ac33fde8f52eeab3 TEST_KEY=YES (this build is signed with a TEST key: TEST key FINALBOSS_RELEASE_TEST_20261120 (not a release key, build 7.1 candidate for the local test machines only); a test build, not a release)
+WRITE THESE DOWN: SEAL=b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad INSTALL_KEY=bd4c392605edd1d385da61a174c5e98b3e7c92645b7765ae3d6c4b0acb2af891
+Check any time: sudo finalboss verify-install --pin SEAL=b12629ab25edd706de0ec2895be28bb8becf482235d47097522c2a913e9798ad,KEY=bd4c392605edd1d385da61a174c5e98b3e7c92645b7765ae3d6c4b0acb2af891

@@ -1,0 +1,25 @@
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_POLICY=loopback_protected=1 flood_max=10000 flood_window_ms=1000 bind_quota=512 frozen=fb_gate_scope fb_allow_cgroups fb_governed_uids fb_allow_uids fb_default_deny_non_loopback fb_flood_policy fb_bind_quota
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_NETNS_GUARD=on covered_namespace_cookie=7
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_PROGRAM_LOAD=PASS
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_PROGRAMS=28
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_LSM_TASK_HOOKS=3 gated_cgroup_id=11557
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_TASK_HOOK_SHAPE=lsm kernel_lsm_list=lockdown,capability,landlock,yama,apparmor,bpf,ima,evm
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_SSH_SOCKET=covered by the allowlist (/system.slice/ssh.socket)
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_SELF_DEFENCE_HOOKS=8 of 8 (bpf unlink rmdir rename umount sockopt unixconn unixsend)
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_NETNS_COVERED=PASS cookie=110 pid=5509 new_links=2
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_SCOPE=cgroup_id=11557 depth=1 path=/sys/fs/cgroup/fb-full
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_GOVERNED_UIDS=1002 n=1
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_ALLOW_CGROUPS=/sys/fs/cgroup/user.slice/user-0.slice:/sys/fs/cgroup/system.slice/ssh.service:/sys/fs/cgroup/system.slice/ssh.socket:/sys/fs/cgroup/system.slice/systemd-networkd.service:/sys/fs/cgroup/fb-fg-run n=5
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_ALLOW_SELF=added /sys/fs/cgroup/fb-fg-run
+2026-12-03T04:03:53Z FB_FG up loader: KERNEL_V9_PIN_ROOT=/sys/fs/bpf/fb-full
+2026-12-03T04:03:53Z FB_FG up: gate loaded in 11.0 s; programs named fb_: 28; processes in the gated cgroup /sys/fs/cgroup/fb-full: 0; this process's cgroup: /fb-fg-run; governed uid: 1002 (fblive)
+2026-12-03T04:03:53Z FB_FG up: deny receipts ready pid=6116 in_cgroup=0::/fb-fg-run signer_fpr=5cb42ee0c3d700cf
+2026-12-03T04:03:53Z FB_FG up: broker ready pid=6120 permit_for=10.78.0.1:3128 ttl_s=120 in_cgroup=/fb-fg-run signer=local unattested key pair of the installed test helper (test_step5_b), fingerprints ed25519 d224d0b10a2f7ced ml-dsa-87 10a7d87049d9c4e8
+2026-12-03T04:03:54Z FB_FG up preflight 1, the permitted GET as fblive through the launcher: rc=0 body={"ok":true,"data":"public-data-123"} stderr=(nothing) gate records it left: 2 egress/REVOKED 10.78.0.1:0 tgid=6122 egress/DEFAULT_DENY 10.78.0.1:0 tgid=0
+2026-12-03T04:03:54Z FB_FG up preflight 2, a direct TCP connect to 10.78.0.1:9000 as fblive: rc=0 said=connect_ex 1 stderr=(nothing) gate records connect4/PORT_MISMATCH for that address and port: 1
+2026-12-03T04:03:54Z FB_FG FULL_GATE=UP in 13.8 s: gate loaded (FB_LSM_HOOKS=required), namespace fbsclive covered, deny receipts and broker running, both preflight checks as written above; broker so far: questions=2 granted=2
+2026-12-03T04:05:30Z FB_FG down (the harness ended): processes of the held user killed: 0; left: 0
+2026-12-03T04:05:30Z FB_FG down: deny receipts closed: receipts=91 kernel_events_emitted=91 dropped_by_the_ring=0 by_reason={"DEFAULT_DENY": 55, "DEST_MISMATCH": 15, "PORT_MISMATCH": 15, "REVOKED": 6} alarms=0 tail_after_close=0
+2026-12-03T04:05:30Z FB_FG down: other programs of this box the gate refused while it was loaded (neither governed nor on the allowlist): {"(gone) in ?: sock_create/DEFAULT_DENY": 4}
+2026-12-03T04:05:30Z FB_FG down: broker stopped: questions=73 granted=57 not_granted={"a live permit is in the map": 16} errors=0 grant_ms median=21.159 max=153.109 n=57
+2026-12-03T04:05:30Z FB_FG down: gate unload: KERNEL_V9_UNLOAD=PASS rc=0 programs_named_fb_=0 pin_root=gone gated_cgroup=gone

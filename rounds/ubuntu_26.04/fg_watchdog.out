@@ -1,0 +1,14 @@
+FB_FG r6_watchdog round watchdog FIRED after 70 s: the r6_watchdog round did not end by itself in that time
+FB_FG r6_watchdog round watchdog cleanup unload: rc=0 KERNEL_V9_UNLOAD=PASS programs_named_fb_=0 pin_root=gone gated_cgroup=gone failed_steps=0
+FB_FG r6_watchdog round watchdog cleanup: the round's own cgroup: 1 process(es) were still in it (killed); folder removed
+FB_FG r6_watchdog round watchdog cleanup: the installed fb_sidecar.py netns-down fbsclive: NETNS_DOWN=fbsclive
+FB_FG r6_watchdog round watchdog after: programs_named_fb_=0 pins_under_sys_fs_bpf=[] gate_cgroup_folders=[] processes_of_fblive=0 finalboss-sidecar=active
+FB_FG r6_watchdog round watchdog after more: namespace_fbsclive=gone pair_link=gone fence_chains=0 kit_processes=0 watchdog_pending=no
+FB_FG r6_watchdog round watchdog after=NOTHING_LEFT (0 gate programs, no pins, no gate cgroup, 0 processes of fblive, finalboss-sidecar active)
+FB_FG f6_watchdog round watchdog FIRED after 70 s: the f6_watchdog round did not end by itself in that time
+FB_FG f6_watchdog round watchdog cleanup unload: rc=0 KERNEL_V9_UNLOAD=PASS programs_named_fb_=0 pin_root=gone gated_cgroup=gone failed_steps=0
+FB_FG f6_watchdog round watchdog cleanup: the round's own cgroup: 1 process(es) were still in it (killed); folder removed
+FB_FG f6_watchdog round watchdog cleanup: the installed fb_sidecar.py netns-down fbsclive: NETNS_DOWN=fbsclive
+FB_FG f6_watchdog round watchdog after: programs_named_fb_=0 pins_under_sys_fs_bpf=[] gate_cgroup_folders=[] processes_of_fblive=0 finalboss-sidecar=active
+FB_FG f6_watchdog round watchdog after more: namespace_fbsclive=gone pair_link=gone fence_chains=0 kit_processes=0 watchdog_pending=no
+FB_FG f6_watchdog round watchdog after=NOTHING_LEFT (0 gate programs, no pins, no gate cgroup, 0 processes of fblive, finalboss-sidecar active)

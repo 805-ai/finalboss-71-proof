@@ -1,0 +1,2 @@
+SIDECAR=LISTENING 10.78.0.1:3128 mode=netns netns=fbsclive policy_hash=8fda56f2252c9d2c9c91a554a47366cab79e4ac10775a46c3a3865d0a38c6e53 pub=vuO6f5OLdS48wnNy signatures=ed25519+ml-dsa-87 out=/root/m71/fg/out/rhr_alma9_r2/sidecar
+SIDECAR=STOPPED receipts=44 connections=37

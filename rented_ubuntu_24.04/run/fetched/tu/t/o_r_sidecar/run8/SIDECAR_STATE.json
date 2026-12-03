@@ -1,0 +1,16 @@
+{
+  "bypassable_in_env_mode": true,
+  "fence": null,
+  "listen": "127.0.0.1:3129",
+  "mode": "env",
+  "netns": "fbsctest",
+  "pid": 14889,
+  "policy": "/root/tu/t/o_r_sidecar/policy.json",
+  "policy_hash": "acbcc968b4b98178ddcd336956061bc82e76a1e1d47a62cf24ebe70080facad8",
+  "pq_pubkey_sha256": "ee0c105382eaa53e67c7c05fd1aa6a044c8750810e34147564073b18033db76f",
+  "pubkey_b64": "eEsyCn9bEPJSnXjN0ULuW3zUuj56cbYWnaiGU1jNT+Y=",
+  "signatures": "ed25519+ml-dsa-87",
+  "start_receipt": "c77c30b9cdfafc44d268d3c31d8a1fe12ce4be6af0a3b9efa259897fc2f303be",
+  "started": "2026-12-03T15:24:26.533079Z",
+  "version": "finalboss.sidecar.receipt.v2"
+}

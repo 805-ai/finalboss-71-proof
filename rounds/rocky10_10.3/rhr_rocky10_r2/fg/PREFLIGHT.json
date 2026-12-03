@@ -1,0 +1,20 @@
+{
+ "direct": {
+  "gate_records": [
+   "egress/DEFAULT_DENY 10.78.0.1:0 tgid=0",
+   "connect4/PORT_MISMATCH 10.78.0.1:9000 tgid=5117"
+  ],
+  "rc": 0,
+  "stderr": "",
+  "stdout": "connect_ex 1\n"
+ },
+ "get": {
+  "gate_records": [
+   "egress/REVOKED 10.78.0.1:0 tgid=5084",
+   "egress/DEFAULT_DENY 10.78.0.1:0 tgid=0"
+  ],
+  "rc": 0,
+  "stderr": "",
+  "stdout": "{\"ok\":true,\"data\":\"public-data-123\"}"
+ }
+}

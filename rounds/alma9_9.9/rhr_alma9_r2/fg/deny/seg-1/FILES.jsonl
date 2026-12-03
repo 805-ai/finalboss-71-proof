@@ -1,0 +1,1 @@
+{"bytes": 72427, "closed_by": "closing", "closed_by_batch_seq": 1, "closed_unix": 1796266123, "file": "DENY_RECEIPTS.jsonl", "first_seq": 1, "last_seq": 90, "lines": 90, "opened_unix": 1796266009, "part": 1, "segment": 1, "sha256": "9a394941d23da8f0cf67e2e496b69eef2a37976271634bf939a0c2a307359f17"}

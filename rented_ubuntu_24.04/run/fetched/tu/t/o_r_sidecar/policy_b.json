@@ -1,0 +1,24 @@
+{
+ "default": "deny",
+ "rules": [
+  {
+   "name": "python_reads_no_uid_rule",
+   "kinds": [
+    "HTTP"
+   ],
+   "hosts": [
+    "allowed.local"
+   ],
+   "ports": [
+    8081
+   ],
+   "methods": [
+    "GET"
+   ],
+   "binaries": [
+    "/usr/bin/python3.12"
+   ],
+   "allow_private": true
+  }
+ ]
+}

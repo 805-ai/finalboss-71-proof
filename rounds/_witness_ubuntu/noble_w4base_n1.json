@@ -1,0 +1,48 @@
+{
+ "capture": "/root/fbvm/witness/noble_w4base/n1.pcap",
+ "capture_sha256": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+ "control_seen": 0,
+ "control_seen_at_s": [],
+ "counts": {
+  "cut": 0,
+  "frames": 0,
+  "from_the_machine": 0,
+  "to_the_machine_or_others": 0,
+  "with_a_source_address_nobody_named": 0
+ },
+ "expected": {},
+ "expected_rules": [
+  {
+   "dport": 9,
+   "dst": "ff02::1",
+   "proto": "udp",
+   "why": "the witness's own control packet on the all-nodes address, sent on purpose"
+  },
+  {
+   "dport": 67,
+   "dst": "255.255.255.255",
+   "proto": "udp",
+   "why": "the machine's own network service asking for an address on the test wire between the two machines (nobody answers there); seen in the idle baseline of 2026-12-02"
+  },
+  {
+   "dst": "ff02::/16",
+   "proto": "icmp6",
+   "why": "IPv6 housekeeping of the card on its own wire (neighbor and router messages to link-scope group addresses; no router forwards them); seen in the idle baseline of 2026-12-02"
+  },
+  {
+   "dst": "fe80::/10",
+   "proto": "icmp6",
+   "why": "IPv6 housekeeping of the card on its own wire (neighbor messages to a link-local address; no router forwards them)"
+  }
+ ],
+ "known_peers": [
+  "52:54:00:fb:01:02"
+ ],
+ "machine_card": "52:54:00:fb:01:01",
+ "marker_hits": {},
+ "markers": 0,
+ "outside_the_list": {},
+ "reader": "fb_witness_pcap.py 1.1 (2026-12-02)",
+ "source_addresses_other_than_the_card": {},
+ "verdict": "WITNESS=NO_CONTROL the capture does not hold the test's own control packet: this witness saw nothing it can vouch for"
+}

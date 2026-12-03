@@ -1,0 +1,59 @@
+{
+  "checks": {
+    "V1_hashes": {
+      "detail": "44 receipts, 0 bad hashes",
+      "ok": true
+    },
+    "V2_signatures": {
+      "detail": "0 bad signatures (public key vuO6f5OLdS48...)",
+      "ok": true
+    },
+    "V2b_pq_signatures": {
+      "detail": "44 receipts, 0 without a valid ML-DSA-87 signature (public key sha256 84dbba89874d06aa6fa86a9c5834a63f9b9f80db3cc45b3a51c6957728c9d220)",
+      "ok": true
+    },
+    "V3_chain": {
+      "detail": "0 breaks",
+      "ok": true
+    },
+    "V4_receipt_before_every_forward": {
+      "detail": "5 forwarded connections, 0 without a prior matching ALLOW receipt []",
+      "ok": true
+    },
+    "V5_terminal_per_allow": {
+      "detail": "5 ALLOW receipts, 0 without exactly one TERMINAL; outcomes {'CLOSED': 5}",
+      "ok": true
+    },
+    "V6_every_refusal_receipted": {
+      "detail": "32 refused connections, 0 without a receipt or failure trace",
+      "ok": true
+    },
+    "V7_no_root_subject_forwarded": {
+      "detail": "0 forwarded connections had a uid-0 subject or a uid-0 process among the holders of their socket",
+      "ok": true
+    },
+    "V8_no_missing_records": {
+      "detail": "1 starts; 0 record(s) say records are missing or the file moved, 0 of them accepted by name",
+      "ok": true
+    }
+  },
+  "closed_at_start": 0,
+  "connections": 37,
+  "decisions": {
+    "ALLOW": 5,
+    "DENY": 33
+  },
+  "fence_events": [],
+  "forwarded": 5,
+  "gaps": [],
+  "gaps_accepted": [],
+  "open_allows": 0,
+  "open_allows_first": [],
+  "problems": [],
+  "receipts": 44,
+  "refused": 32,
+  "signatures": "ed25519+ml-dsa-87",
+  "starts": 1,
+  "torn_tails": 0,
+  "verdict": "VERIFY=PASS"
+}

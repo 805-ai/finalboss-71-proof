@@ -1,0 +1,1 @@
+UNINSTALL=PASS TRACE=NONE (software, services, receipts, logs, state and the sidecar network removed; checked /opt/finalboss /etc/finalboss /var/lib/finalboss /var/log/finalboss /usr/local/bin/finalboss, finalboss units, netns fbapp, fbh- interfaces, iptables and ip6tables rules, fb- bpf pins and cgroups)

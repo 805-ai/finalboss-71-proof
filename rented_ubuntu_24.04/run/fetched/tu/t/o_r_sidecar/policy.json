@@ -1,0 +1,61 @@
+{
+ "default": "deny",
+ "rules": [
+  {
+   "name": "allowed_api_read",
+   "kinds": [
+    "HTTP"
+   ],
+   "hosts": [
+    "allowed.local"
+   ],
+   "ports": [
+    8081
+   ],
+   "methods": [
+    "GET"
+   ],
+   "binaries": [
+    "/usr/bin/curl"
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true
+  },
+  {
+   "name": "allowed_tls",
+   "kinds": [
+    "CONNECT"
+   ],
+   "hosts": [
+    "tls.local"
+   ],
+   "ports": [
+    8443
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true
+  },
+  {
+   "name": "public_api_read",
+   "kinds": [
+    "HTTP"
+   ],
+   "hosts": [
+    "public.example"
+   ],
+   "ports": [
+    8081
+   ],
+   "methods": [
+    "GET"
+   ],
+   "uids": [
+    1000
+   ]
+  }
+ ]
+}

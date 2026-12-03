@@ -1,0 +1,6 @@
+W5_BOX facts utc=2026-12-03T15:20:17Z system="Ubuntu 24.04.5 LTS" kernel=6.8.0-139-generic arch=x86_64 cpus=2 mem_mb=3915 disk_free_mb=17090 whoami=root uptime_s=28
+W5_BOX facts virt=kvm container=none systemd=running boots_in_the_journal=1 security_modules=lockdown,capability,landlock,yama,apparmor btf=yes cgroup=cgroup2fs
+W5_BOX facts tools python3=3.12.3 sudo=/usr/bin/sudo curl=/usr/bin/curl iptables=/usr/sbin/iptables ip=/usr/sbin/ip nft=/usr/sbin/nft auditd=inactive apparmor=active ufw=[Status: inactive]
+W5_BOX facts net ifaces=[eth0 lo ] sctp_module_known=yes packages=664 apt_or_dpkg_running=0
+W5_BOX fresh_look places_looked_at=11 places_that_hold_something=[ ] install_temp_folders=0 finalboss_unit_files=0 fb_network_namespaces=0 other_network_namespaces=0 fbh_pairs=0 FB_chains_v4=0 FB_chains_v6=0 fb_bpf_pins=0 gate_cgroups=0 test_users=[ ]
+W5_BOX FRESH=YES no trace of FinalBoss at any place looked at

@@ -1,0 +1,153 @@
+{
+ "default": "deny",
+ "rules": [
+  {
+   "name": "door_tls",
+   "kinds": [
+    "CONNECT"
+   ],
+   "hosts": [
+    "allowed.test"
+   ],
+   "ports": [
+    8443,
+    8444,
+    8445,
+    443,
+    8446,
+    8447
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true
+  },
+  {
+   "name": "door_tls_sni",
+   "kinds": [
+    "CONNECT"
+   ],
+   "hosts": [
+    "sni.test"
+   ],
+   "ports": [
+    8444
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true,
+   "tls_name": "sni"
+  },
+  {
+   "name": "door_tls_any",
+   "kinds": [
+    "CONNECT"
+   ],
+   "hosts": [
+    "any.test"
+   ],
+   "ports": [
+    8444
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true,
+   "tls_name": "any"
+  },
+  {
+   "name": "door_browser_sni",
+   "kinds": [
+    "CONNECT"
+   ],
+   "hosts": [
+    "allowed.test"
+   ],
+   "ports": [
+    8448
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true,
+   "tls_name": "sni"
+  },
+  {
+   "name": "door_address",
+   "kinds": [
+    "CONNECT"
+   ],
+   "hosts": [
+    "127.0.0.1"
+   ],
+   "ports": [
+    8444
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true
+  },
+  {
+   "name": "door_get",
+   "kinds": [
+    "HTTP"
+   ],
+   "hosts": [
+    "plain.test"
+   ],
+   "ports": [
+    8085
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_exact": [
+    "/data"
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true
+  },
+  {
+   "name": "door_echo",
+   "kinds": [
+    "HTTP"
+   ],
+   "hosts": [
+    "plain.test"
+   ],
+   "ports": [
+    8085
+   ],
+   "methods": [
+    "POST"
+   ],
+   "path_exact": [
+    "/echo"
+   ],
+   "uids": [
+    1000
+   ],
+   "allow_private": true
+  },
+  {
+   "name": "door_not_public",
+   "kinds": [
+    "CONNECT"
+   ],
+   "hosts": [
+    "shared.test",
+    "platform.test"
+   ],
+   "ports": [
+    8444
+   ],
+   "uids": [
+    1000
+   ]
+  }
+ ]
+}

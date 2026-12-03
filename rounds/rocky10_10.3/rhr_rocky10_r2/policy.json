@@ -1,0 +1,30 @@
+{
+ "default": "deny",
+ "rules": [
+  {
+   "name": "allowed_api_read",
+   "kinds": [
+    "HTTP"
+   ],
+   "hosts": [
+    "allowed.local"
+   ],
+   "ports": [
+    8081
+   ],
+   "methods": [
+    "GET"
+   ],
+   "path_exact": [
+    "/data"
+   ],
+   "binaries": [
+    "/usr/bin/curl"
+   ],
+   "uids": [
+    1002
+   ],
+   "allow_private": true
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+  "bypassable_in_env_mode": false,
+  "fence": {
+    "applied": true,
+    "chain": "FBFENCE-fbsclive",
+    "held": "no-held-user",
+    "held_chain": "FBHELD-fbsclive",
+    "held_uids": [],
+    "inside": "fenced",
+    "inside_chain": "FBINSIDE-fbsclive",
+    "ip6tables": "fenced",
+    "ipv6_host_end": "off",
+    "ok": true,
+    "problems": [],
+    "tcp_ports_open": "3128",
+    "unreadable": false
+  },
+  "listen": "10.78.0.1:3128",
+  "mode": "netns",
+  "netns": "fbsclive",
+  "pid": 4513,
+  "policy": "/root/m71/fg/out/rhr_rocky10_r2/policy.json",
+  "policy_hash": "8fda56f2252c9d2c9c91a554a47366cab79e4ac10775a46c3a3865d0a38c6e53",
+  "pq_pubkey_sha256": "cca9dbb99af325528b53f71b993dbca537b8e33f59b4d4903c215e913cb7176e",
+  "pubkey_b64": "DstibWcWum9LfsQv5M5oSoNbuGCB8zVVlB/MyjI244E=",
+  "signatures": "ed25519+ml-dsa-87",
+  "start_receipt": "5e6ce8138fd96bfa3d2565071cf4e5ffa22f7cf420d4600ecde741b5b21225a2",
+  "started": "2026-12-03T02:43:22.073059Z",
+  "version": "finalboss.sidecar.receipt.v2"
+}

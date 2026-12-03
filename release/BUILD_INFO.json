@@ -1,0 +1,48 @@
+{
+  "commit": "9297dcc2455a2ab5b1f7cc5af14dca10e18bf7fb",
+  "components": {
+    "beast": {
+      "bytes_unpacked": 103827433,
+      "files": 643,
+      "gz_bytes": 86919030,
+      "sha256": "79909214b84a763592620fc23397a9f8c3f239d2e20a22cf73c0331bcd65afc1",
+      "tar_bytes": 104345600
+    },
+    "cdt": {
+      "bytes_unpacked": 163175720,
+      "files": 351,
+      "gz_bytes": 159197461,
+      "sha256": "a7b3291f943e83e1adb194bf87345bd4360f175882d3bff44d0f5e28a3299d05",
+      "tar_bytes": 163450880
+    },
+    "core": {
+      "bytes_unpacked": 104468322,
+      "files": 43,
+      "gz_bytes": 102857683,
+      "sha256": "ade4ce52da0b8e34489fb8ad3db203a58bf9a1daad991e40324e33d0e09b450a",
+      "tar_bytes": 104509440
+    },
+    "gate": {
+      "bytes_unpacked": 106979948,
+      "files": 672,
+      "gz_bytes": 78110497,
+      "sha256": "996d13efbc24a28568a40282e7d646eba1e4ad8b8450ce3131e1a2f958c0b203",
+      "tar_bytes": 107673600
+    },
+    "pyengines": {
+      "bytes_unpacked": 494844,
+      "files": 6,
+      "gz_bytes": 473006,
+      "sha256": "4c8cc35184ab35f4262d903cc10423a818917490187e0edc1d81bb7517a74119",
+      "tar_bytes": 501760
+    }
+  },
+  "content_id": "ce296c4967bd85b4ab7abfe8a6c3888de0eb5108bab7fb862b5e70581c3f2340",
+  "key_label": "RELEASE key FINALBOSS_RELEASE_20261122 (build 7.1, commit 9297dcc2)",
+  "release_id": "fb-1.0.0-b71.20261203-ce296c4967bd",
+  "release_key_id": "2c624b98930c91b122d094527592796b5ebc4ed3f9a8cf0f509fb0f4ef76a983",
+  "release_key_kind": "RELEASE",
+  "release_key_name": "FINALBOSS_RELEASE_20261122",
+  "seconds": 25.6,
+  "work_tree": "1e0c4989c282f997c5881cf540beff0cf4f075c3"
+}
