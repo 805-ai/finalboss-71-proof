@@ -20,6 +20,9 @@ signed with both took 10.5 ms median and 16.5 ms p99, and the post-quantum half 
 (finalbosstech.com/proof-sheet).
 `check.py` is short on purpose. Read it before you run it.
 
+The public signing keys behind every round, the release key ID and the SHA-256 of `check.py` are also published at
+finalbosstech.com/proof-sheet under Signing keys, so you can check the keys inside this record against a copy kept apart from it.
+
 ## What you should see
 
 ```
